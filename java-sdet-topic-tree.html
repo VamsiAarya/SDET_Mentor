@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete Java Revision Tree — Variables to Multithreading</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    code, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    /* Tree connector lines */
+    .tree-branch {
+      position: relative;
+      margin-left: 1.15rem;
+      padding-left: 1.15rem;
+      border-left: 1.5px solid #cbd5e1;
+    }
+    .tree-node {
+      position: relative;
+    }
+    .tree-node::before {
+      content: "";
+      position: absolute;
+      left: -1.15rem;
+      top: 1.1rem;
+      width: 0.9rem;
+      height: 1.5px;
+      background-color: #cbd5e1;
+    }
+    .tree-leaf::before {
+      top: 1.05rem;
+    }
+    /* Custom checkbox styling */
+    input[type="checkbox"].tree-cb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.1rem;
+      height: 1.1rem;
+      min-width: 1.1rem;
+      border: 1.5px solid #94a3b8;
+      border-radius: 0.28rem;
+      background: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+      position: relative;
+    }
+    input[type="checkbox"].tree-cb:hover {
+      border-color: #1d4ed8;
+    }
+    input[type="checkbox"].tree-cb:checked {
+      background-color: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+    input[type="checkbox"].tree-cb:checked::after {
+      content: "";
+      width: 0.32rem;
+      height: 0.58rem;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-0.5px, -0.5px);
+    }
+    input[type="checkbox"].tree-cb:indeterminate {
+      background-color: #0f766e;
+      border-color: #0f766e;
+    }
+    input[type="checkbox"].tree-cb:indeterminate::after {
+      content: "";
+      width: 0.56rem;
+      height: 2px;
+      background-color: #ffffff;
+      border-radius: 1px;
+    }
+    .chevron {
+      transition: transform 0.16s ease;
+    }
+    .chevron.rotated {
+      transform: rotate(90deg);
+    }
+    .leaf-done .leaf-title {
+      color: #64748b;
+      text-decoration: line-through;
+      text-decoration-color: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Header & Overall Progress -->
+    <header class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase text-blue-700 mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            Complete Core Java Refresher &bull; Variables to Multithreading
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Complete Java Revision Tree</h1>
+          <p class="text-sm text-slate-600 mt-1 max-w-2xl">Designed for senior engineers returning to Java: every concept from variables to multithreading without skipping minor details. Click any topic to open its <strong>What &amp; Why</strong>, <strong>How &amp; When</strong>, and <strong>Loopholes &amp; Confusing Scenarios</strong>.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-expand-all" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">Expand All</button>
+          <button id="btn-collapse-all" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">Collapse All</button>
+          <button id="btn-toggle-notes" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 transition">Show All Guides</button>
+          <button id="btn-export" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 transition">Copy Summary</button>
+          <button id="btn-reset" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Reset</button>
+        </div>
+      </div>
+
+      <!-- Progress Stats -->
+      <div class="mt-5 pt-5 border-t border-slate-100">
+        <div class="flex items-baseline justify-between mb-2">
+          <div class="text-sm font-semibold text-slate-800">Overall Revision Mastery</div>
+          <div class="flex items-baseline gap-2">
+            <span id="overall-count" class="mono text-xs text-slate-600">0 / 0 topics</span>
+            <span id="overall-pct" class="mono text-lg font-bold text-blue-700">0%</span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="overall-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3.5 py-2.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-emerald-800">Foundations (Basic)</span>
+              <span id="stat-basic" class="mono text-slate-600">0 / 0</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="bar-basic" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3.5 py-2.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-amber-800">Internals (Medium)</span>
+              <span id="stat-medium" class="mono text-slate-600">0 / 0</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="bar-medium" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3.5 py-2.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-violet-800">Deep Edge Cases (Advanced)</span>
+              <span id="stat-advanced" class="mono text-slate-600">0 / 0</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="bar-advanced" class="h-full bg-violet-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search & Filters -->
+    <section class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm mb-5">
+      <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" type="text" placeholder="Search any concept, keyword, or loophole (e.g., final, volatile, blank final, erasure, HashMap)..." class="w-full pl-9 pr-8 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          <button id="btn-clear-search" type="button" aria-label="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm font-bold px-1">&times;</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50" role="group" aria-label="Status filter">
+            <button type="button" data-status="all" class="status-btn px-2.5 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm">All</button>
+            <button type="button" data-status="todo" class="status-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900">Remaining</button>
+            <button type="button" data-status="done" class="status-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900">Completed</button>
+          </div>
+
+          <select id="level-filter" aria-label="Filter by difficulty level" class="text-xs font-medium border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">All Levels</option>
+            <option value="Basic">Basic Only</option>
+            <option value="Medium">Medium Only</option>
+            <option value="Advanced">Advanced Only</option>
+          </select>
+        </div>
+      </div>
+      <div id="filter-meta" class="text-xs text-slate-500 mt-2.5 hidden"></div>
+    </section>
+
+    <!-- Tree Root -->
+    <main id="tree-container" class="space-y-4"></main>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-white border border-slate-200 rounded-xl p-10 text-center">
+      <p class="text-sm font-semibold text-slate-800">No topics match your current filter.</p>
+      <p class="text-xs text-slate-500 mt-1">Try clearing the search box or switching back to All Levels.</p>
+      <button id="btn-clear-filters" type="button" class="mt-4 px-3.5 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">Clear All Filters</button>
+    </div>
+
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-sm w-full p-5 shadow-xl">
+      <h2 class="text-base font-bold text-slate-900">Reset all study progress?</h2>
+      <p class="text-sm text-slate-600 mt-1.5">This will uncheck every completed topic in the tree. You cannot undo this action.</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="btn-cancel-reset" type="button" class="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-700">Yes, Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg"></div>
+
+  <script>
+    const SYLLABUS_TREE = [
+      {
+        id: "d1",
+        title: "1. Java Basics, Variables, Data Types & Operators",
+        children: [
+          {
+            id: "d1-s1",
+            title: "Variables, Scope & Lifetime",
+            children: [
+              {
+                id: "v-1",
+                title: "Local, Instance & Static Variables (Scope & Default Values)",
+                level: "Basic",
+                whatWhy: "Variables hold data in three scopes: local (inside methods/blocks), instance (per object on Heap), and static (shared per class in Metaspace) to control memory lifetime and visibility.",
+                howWhen: "Instance and static fields get default values (0, false, null). Local variables live on the thread stack and must be explicitly initialized before reading.",
+                traps: "Reading an uninitialized local variable is a compile error, even if declared inside a branch the compiler cannot prove always executes. Also, local variables can shadow instance fields (requiring this.x), whereas two local variables in nested blocks cannot share a name."
+              },
+              {
+                id: "v-2",
+                title: "var (Local Variable Type Inference — Java 10+)",
+                level: "Basic",
+                whatWhy: "Lets the compiler infer a local variable's exact static type from its initializer, cutting repetitive boilerplate like Map<String, List<Order>> while staying 100% statically typed.",
+                howWhen: "Use for local variables, enhanced for-loops, and try-with-resources when the right-hand side makes the type obvious (e.g., var list = new ArrayList<String>()).",
+                traps: "Cannot be used for class fields, method parameters, return types, or initialized to null without a cast. var x = 1; x = \"hi\"; fails at compile time because var is NOT dynamic typing. Beware diamond operator: var list = new ArrayList<>(); infers ArrayList<Object>!"
+              },
+              {
+                id: "v-3",
+                title: "Pass-by-Value Mechanics (Primitives vs Object References)",
+                level: "Medium",
+                whatWhy: "Java is strictly pass-by-value to keep calling semantics predictable: methods always receive a copy of the argument value on their own stack frame.",
+                howWhen: "Passing a primitive copies its bits; passing an object copies the reference pointer pointing to the same Heap object. Mutating via the pointer affects the caller; reassigning the parameter does not.",
+                traps: "Interviewers love swap(a, b) tricks: swapping two Integer or String parameters inside a helper method never swaps the caller's variables because you only swapped local reference copies."
+              }
+            ]
+          },
+          {
+            id: "d1-s2",
+            title: "Primitive Types, Casting & Numeric Promotion",
+            children: [
+              {
+                id: "v-4",
+                title: "8 Primitive Data Types, Sizes, Ranges & Literals",
+                level: "Basic",
+                whatWhy: "byte (8b), short (16b), int (32b), long (64b), float (32b IEEE-754), double (64b), char (16b unsigned UTF-16), boolean. Stored directly as raw values without object header overhead.",
+                howWhen: "Use int/long for whole numbers, BigDecimal (never float/double) for currency, and underscores (1_000_000) for readability. Suffix long with L and float with f.",
+                traps: "0.1 + 0.2 != 0.3 in double/float due to binary floating-point representation. Leading zero (010) is octal (8 in decimal), not 10! char is unsigned (0..65535) so negative literals fail without a cast."
+              },
+              {
+                id: "v-5",
+                title: "Widening vs Narrowing Casting & Binary Numeric Promotion",
+                level: "Medium",
+                whatWhy: "Widening (byte->short->int->long->float->double) is automatic and lossless (mostly); narrowing requires an explicit cast because high-order bits can be truncated.",
+                howWhen: "Java automatically promotes byte, short, and char to int during arithmetic expressions before computing.",
+                traps: "byte a = 10, b = 20; byte c = a + b; FAILS to compile because a + b is int! Yet compound assignment a += b compiles because += inserts an implicit narrowing cast. Also, long-to-float is widening even though float loses precision on large 64-bit longs."
+              },
+              {
+                id: "v-6",
+                title: "Integer Overflow, Underflow & Math.addExact()",
+                level: "Medium",
+                whatWhy: "Java's primitive arithmetic wraps silently in two's complement (Integer.MAX_VALUE + 1 == Integer.MIN_VALUE) for speed instead of throwing an exception.",
+                howWhen: "Use Math.addExact() / multiplyExact() when overflow must fail fast, and write mid = left + (right - left) / 2 in binary search.",
+                traps: "Math.abs(Integer.MIN_VALUE) returns Integer.MIN_VALUE (still negative!) because +2147483648 overflows signed 32-bit int. Never use a - b in a Comparator when negative numbers exist; use Integer.compare(a, b)."
+              }
+            ]
+          },
+          {
+            id: "d1-s3",
+            title: "Wrapper Classes & Autoboxing",
+            children: [
+              {
+                id: "v-7",
+                title: "Autoboxing, Unboxing & Wrapper Pool Cache (-128 to 127)",
+                level: "Medium",
+                whatWhy: "Wrappers (Integer, Double, Boolean) allow primitives inside Generics and Collections. Autoboxing invokes Integer.valueOf() automatically.",
+                howWhen: "Prefer primitives in tight numeric loops to avoid Heap allocation and GC churn; always compare wrapper objects with .equals().",
+                traps: "Integer a = 127, b = 127 -> a == b is TRUE (cached); 128 -> FALSE! Unboxing a null Integer throws NullPointerException. In a ternary (flag ? intVal : nullInteger), unboxing can trigger an unexpected NPE."
+              }
+            ]
+          },
+          {
+            id: "d1-s4",
+            title: "Operators & Control Flow",
+            children: [
+              {
+                id: "v-8",
+                title: "Short-Circuit (&&, ||) vs Bitwise (&, |, ^, >>, >>>)",
+                level: "Basic",
+                whatWhy: "&& and || skip evaluating the right-hand side once the outcome is known (crucial for null guards like obj != null && obj.isValid()); & and | always evaluate both sides.",
+                howWhen: "Use >>> (unsigned right shift) for non-negative bit shifts like (low + high) >>> 1; use &&/|| for boolean logic.",
+                traps: "Using single & on booleans executes the right-hand side even when the left is false, triggering NPEs or unwanted side effects. Pre-increment (++i) vs post-increment (i++) inside complex expressions (i = i++) overwrites the increment back to the old value!"
+              },
+              {
+                id: "v-9",
+                title: "Classic switch vs Java 14+ Switch Expressions & Labeled Loops",
+                level: "Basic",
+                whatWhy: "Classic switch requires break to prevent accidental fall-through; modern arrow switch (->) returns a value, prevents fall-through, and enforces exhaustiveness.",
+                howWhen: "Use switch expressions for clean value mapping and labeled break outer; when exiting nested loops cleanly.",
+                traps: "Classic switch on a null String or Enum throws NullPointerException before hitting default (Java 21 pattern switch adds case null ->). Classic switch variables share one scope across all cases, causing duplicate variable errors."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "d2",
+        title: "2. Keywords & Modifiers Deep Dive (final, static, access, this, super)",
+        children: [
+          {
+            id: "d2-s1",
+            title: "Access Modifiers",
+            children: [
+              {
+                id: "k-1",
+                title: "public, protected, package-private (default) & private",
+                level: "Basic",
+                whatWhy: "Enforces encapsulation by restricting which classes can see fields, methods, constructors, and top-level types.",
+                howWhen: "Default to private fields and minimal visibility; use package-private for internal module collaborators and protected only for deliberate subclass extension hooks.",
+                traps: "Famous protected loophole: a subclass in a DIFFERENT package can access a protected member via inheritance (this.x or a Subclass ref), but CANNOT access it through a Parent reference (parent.x fails to compile!). Also, top-level classes can only be public or package-private—never private or protected."
+              }
+            ]
+          },
+          {
+            id: "d2-s2",
+            title: "The final Keyword (Complete Mastery)",
+            children: [
+              {
+                id: "k-2",
+                title: "final Variables (Primitives vs Object References & Blank final)",
+                level: "Basic",
+                whatWhy: "Prevents reassignment after initialization, making intent explicit, enabling thread-safe publication under JMM, and helping avoid accidental state bugs.",
+                howWhen: "A blank final instance field MUST be initialized in every constructor (or an instance initializer block). A blank static final field must be initialized in a static block.",
+                traps: "BIGGEST TRAP: final on an object reference (final List<String> list = new ArrayList<>()) only locks the REFERENCE, NOT the object's internal contents—list.add(\"x\") still works! Also, static final primitives/Strings (compile-time constants) get INLINED into caller bytecode, so changing the constant without recompiling callers leaves stale values."
+              },
+              {
+                id: "k-3",
+                title: "final Methods, final Classes & final Parameters",
+                level: "Medium",
+                whatWhy: "final methods forbid overriding to protect invariants; final classes (like String, Integer) forbid subclassing entirely; final parameters prevent accidental reassignment inside a method.",
+                howWhen: "Mark classes final when designing immutable value objects; mark helper methods final if subclasses could break base-class invariants.",
+                traps: "A final method CANNOT be overridden, but it CAN be overloaded! A private method is implicitly final, so a subclass writing the same signature is declaring a brand-new unrelated method (not overriding). You cannot combine abstract and final."
+              }
+            ]
+          },
+          {
+            id: "d2-s3",
+            title: "The static Keyword",
+            children: [
+              {
+                id: "k-4",
+                title: "static Fields, Methods, Blocks & Static Imports",
+                level: "Basic",
+                whatWhy: "Binds members to the Class itself (one copy in Metaspace) rather than per-object instances, enabling constants, utility functions, and factory methods.",
+                howWhen: "Use static blocks for one-time class initialization; avoid mutable static fields in multi-threaded apps because they create shared global state.",
+                traps: "Static methods cannot access this, super, or instance members directly. Calling obj.staticMethod() when obj is NULL actually SUCCEEDS without NullPointerException because the compiler resolves static calls purely from the declared reference type at compile time!"
+              }
+            ]
+          },
+          {
+            id: "d2-s4",
+            title: "this, super & Constructor Mechanics",
+            children: [
+              {
+                id: "k-5",
+                title: "this(), super(), Constructor Chaining & Overridable Call Trap",
+                level: "Medium",
+                whatWhy: "this() delegates to another constructor in the same class; super() initializes the superclass state before subclass fields run.",
+                howWhen: "If you write ANY parameterized constructor, Java stops generating the default no-arg constructor—add it explicitly if frameworks (Jackson/Hibernate) need it.",
+                traps: "You cannot call both this() and super() in the same constructor (both must be the first statement, until Java 22+ flexible constructor bodies). NEVER call an overridable method from a superclass constructor: the subclass override will run BEFORE the subclass fields are initialized, reading 0/null!"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "d3",
+        title: "3. Object-Oriented Programming (OOP) & Class Design",
+        children: [
+          {
+            id: "d3-s1",
+            title: "Core OOP & Object Root Methods",
+            children: [
+              {
+                id: "o-1",
+                title: "Encapsulation, Inheritance (IS-A) vs Composition (HAS-A)",
+                level: "Basic",
+                whatWhy: "Inheritance reuses behavior tightly across a hierarchy, whereas Composition delegates to injected collaborators for loose coupling and runtime flexibility.",
+                howWhen: "Prefer Composition over Inheritance unless a true Liskov-substitutable IS-A relationship holds.",
+                traps: "Fragile Base Class problem: overriding add() and addAll() in a subclass of HashSet double-counts elements if HashSet.addAll() internally calls add()."
+              },
+              {
+                id: "o-2",
+                title: "java.lang.Object Contract (equals, hashCode, toString, clone, getClass)",
+                level: "Medium",
+                whatWhy: "Every Java class inherits Object; its methods define identity, hashing, debugging output, and monitor locking.",
+                howWhen: "Always override equals() and hashCode() together; prefer copy constructors or static factories over Cloneable.",
+                traps: "Object.clone() is broken by design: it performs a shallow copy, skips constructors, and throws CloneNotSupportedException if Cloneable isn't implemented. Also, using instanceof in equals() can break symmetry with subclasses unless the class is final or uses getClass()."
+              }
+            ]
+          },
+          {
+            id: "d3-s2",
+            title: "Polymorphism: Overloading & Overriding",
+            children: [
+              {
+                id: "o-3",
+                title: "Method Overloading Resolution (Exact -> Widening -> Boxing -> Varargs)",
+                level: "Medium",
+                whatWhy: "Allows the same method name with different parameter lists, resolved strictly at COMPILE time based on declared reference types.",
+                howWhen: "Use overloading for convenience defaults, avoiding ambiguous overloads with overlapping wrapper/primitive types.",
+                traps: "Exact match wins -> primitive widening (int->long) -> autoboxing (int->Integer) -> varargs (int...). Java will NOT both widen AND box (int will not match Long!). Calling overloaded m(String) vs m(Integer) with null causes a compile-time ambiguous method error, whereas m(Object) vs m(String) picks the more specific String."
+              },
+              {
+                id: "o-4",
+                title: "Method Overriding, Dynamic Dispatch, Covariant Returns & Method Hiding",
+                level: "Medium",
+                whatWhy: "Enables runtime polymorphism: the JVM invokes the method on the actual runtime Heap object type, not the reference type.",
+                howWhen: "Always annotate with @Override so the compiler catches accidental signature typos that silently turn an override into an overload.",
+                traps: "Overriding method cannot reduce visibility (e.g., public -> protected fails) and can return a narrower subtype (covariant return type). Instance fields and static methods are NOT polymorphic—they are hidden and resolved by reference type at compile time!"
+              }
+            ]
+          },
+          {
+            id: "d3-s3",
+            title: "Abstract Classes & Interfaces",
+            children: [
+              {
+                id: "o-5",
+                title: "abstract class vs interface (Java 8 default/static & Java 9 private)",
+                level: "Basic",
+                whatWhy: "Abstract classes share mutable state and constructors across closely related types; interfaces define capabilities implemented by unrelated hierarchies.",
+                howWhen: "Use interfaces for contracts and multiple inheritance of type; use default methods to evolve published interfaces without breaking implementations.",
+                traps: "All interface fields are implicitly public static final. You CANNOT declare a default method that overrides Object's equals(), hashCode(), or toString()—the compiler forbids it."
+              },
+              {
+                id: "o-6",
+                title: "Diamond Problem Resolution & Marker Interfaces",
+                level: "Advanced",
+                whatWhy: "When two interfaces declare the same default method signature, Java forces explicit disambiguation to avoid silent ambiguity.",
+                howWhen: "Override the conflicting method in the implementing class and optionally delegate via InterfaceA.super.foo().",
+                traps: "Resolution rules: (1) Class/superclass implementation ALWAYS wins over interface default methods; (2) More specific sub-interface wins; (3) Otherwise compile error. Marker interfaces (Serializable, Cloneable) have zero methods and convey metadata to the JVM/compiler."
+              }
+            ]
+          },
+          {
+            id: "d3-s4",
+            title: "Nested Classes, Enums, Records & Sealed Classes",
+            children: [
+              {
+                id: "o-7",
+                title: "Static Nested vs Non-Static Inner vs Local & Anonymous Classes",
+                level: "Medium",
+                whatWhy: "Groups helper classes tightly with their enclosing class to improve encapsulation and readability.",
+                howWhen: "Always prefer static nested classes unless the inner class genuinely needs a reference to the outer instance.",
+                traps: "Memory leak trap: a non-static inner class (or anonymous class) holds a hidden reference to Outer.this. Returning or caching an inner instance keeps the entire Outer object alive from Garbage Collection!"
+              },
+              {
+                id: "o-8",
+                title: "Enums (Fields, Methods, Abstract Methods, Singleton Safety)",
+                level: "Medium",
+                whatWhy: "Type-safe fixed constant sets that are full classes under the hood (implicitly extending java.lang.Enum).",
+                howWhen: "Use enums for state machines, strategy dispatch via constant-specific abstract methods, and reflection/serialization-safe Singletons.",
+                traps: "Enums cannot extend another class (already extend Enum) and cannot be instantiated with new. Enum.valueOf(\"bad\") throws IllegalArgumentException (case-sensitive). Never persist enum.ordinal() to a database—reordering constants corrupts data."
+              },
+              {
+                id: "o-9",
+                title: "Java 17+ record Classes & sealed Hierarchies",
+                level: "Advanced",
+                whatWhy: "Records eliminate boilerplate for transparent immutable data carriers (auto-generating constructor, accessors, equals, hashCode, toString); sealed classes restrict which subclasses may extend a type.",
+                howWhen: "Use compact constructors in records for validation, and sealed interfaces with pattern-matching switch for exhaustive domain modeling.",
+                traps: "Records are implicitly final, cannot extend classes, and only provide shallow immutability (a record holding a mutable List still needs defensive copying in its compact constructor!). Every subclass of a sealed class must be declared final, sealed, or non-sealed."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "d4",
+        title: "4. Strings, Arrays & Immutability",
+        children: [
+          {
+            id: "d4-s1",
+            title: "String Internals & String Constant Pool",
+            children: [
+              {
+                id: "s-1",
+                title: "String Immutability, String Pool vs Heap & intern()",
+                level: "Basic",
+                whatWhy: "Immutability allows safe String Pool sharing, cached hashCode() for O(1) HashMap lookups, thread safety, and security (paths, URLs, class names).",
+                howWhen: "Use literals (\"abc\") rather than new String(\"abc\"). Understand that Java 9+ Compact Strings store Latin-1 in byte[] (1 byte/char) instead of char[] (2 bytes/char).",
+                traps: "Compile-time constant concatenation (\"a\" + \"b\") is folded into \"ab\" in the pool (== true), whereas runtime concatenation (s + \"b\") creates a new Heap String (== false unless intern()ed). Remember: String Pool moved from PermGen to the main Heap in Java 7, so interned strings CAN be garbage collected."
+              },
+              {
+                id: "s-2",
+                title: "StringBuilder vs StringBuffer, split() & Text Blocks",
+                level: "Basic",
+                whatWhy: "StringBuilder mutates an internal char/byte buffer in O(1) amortized time without creating intermediate String garbage in loops.",
+                howWhen: "Use StringBuilder in single-threaded code (99% of cases); StringBuffer adds synchronized locks rarely needed for local buffers.",
+                traps: "String.split(\".\") takes a REGEX—dot matches EVERY character and returns an empty array! Escape it as split(\"\\\\.\"). Also, split(\",\") drops trailing empty strings unless you pass limit -1: split(\",\", -1). StringBuilder does NOT override equals()—sb1.equals(sb2) compares references!"
+              }
+            ]
+          },
+          {
+            id: "d4-s2",
+            title: "Arrays, Covariance & Varargs",
+            children: [
+              {
+                id: "s-3",
+                title: "Arrays, Covariance (ArrayStoreException) & Varargs (...)",
+                level: "Medium",
+                whatWhy: "Arrays are fixed-size, reified objects (they know their exact element type at runtime) with O(1) indexed access.",
+                howWhen: "Use Arrays.copyOf(), Arrays.equals() (or deepEquals() for 2D arrays), and varargs for flexible utility APIs.",
+                traps: "Arrays are COVARIANT: Object[] arr = new String[2]; compiles, then arr[0] = 42; throws ArrayStoreException at runtime! Arrays.asList(arr) returns a FIXED-SIZE list backed by the array—add()/remove() throw UnsupportedOperationException, and Arrays.asList(intArray) wraps the whole int[] as 1 element!"
+              }
+            ]
+          },
+          {
+            id: "d4-s3",
+            title: "Designing Truly Immutable Classes",
+            children: [
+              {
+                id: "s-4",
+                title: "5 Rules for Immutable Objects & Defensive Copying",
+                level: "Medium",
+                whatWhy: "Immutable objects are inherently thread-safe, never corrupt HashMap keys, and eliminate defensive locking.",
+                howWhen: "Make class final, all fields private final, omit setters, and deep-copy mutable inputs/outputs (List, Date, Map) in both constructor and getters.",
+                traps: "If a constructor assigns this.dates = dates; directly without copying, the caller still holds a reference to the mutable list and can mutate your 'immutable' object from outside!"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "d5",
+        title: "5. JVM Architecture, Memory Model & Garbage Collection",
+        children: [
+          {
+            id: "d5-s1",
+            title: "Class Loading & Initialization Order",
+            children: [
+              {
+                id: "j-1",
+                title: "Class Loader Delegation (Bootstrap, Platform, Application)",
+                level: "Advanced",
+                whatWhy: "Parent delegation ensures core classes like java.lang.String are always loaded by the trusted Bootstrap loader, preventing class spoofing and duplicate loading.",
+                howWhen: "Class loading happens in three phases: Loading -> Linking (Verify, Prepare, Resolve) -> Initialization.",
+                traps: "ClassNotFoundException (checked: dynamic Class.forName() can't find class) vs NoClassDefFoundError (Error: class existed at compile time, missing or failed static init at runtime!). Two identical classes loaded by different ClassLoaders are NOT equal and throw ClassCastException."
+              },
+              {
+                id: "j-2",
+                title: "Exact Initialization Order (Static vs Instance vs Constructors)",
+                level: "Medium",
+                whatWhy: "Predicts exact execution order when classes inherit static blocks, field initializers, instance blocks, and constructors.",
+                howWhen: "Order: (1) Parent static fields/blocks -> (2) Child static fields/blocks -> (3) Parent instance fields/blocks -> (4) Parent constructor -> (5) Child instance fields/blocks -> (6) Child constructor.",
+                traps: "Accessing a compile-time constant (static final int X = 5) on a class does NOT trigger that class's static initializer block! Static blocks run only once per class-loader lifecycle."
+              }
+            ]
+          },
+          {
+            id: "d5-s2",
+            title: "Memory Areas & Garbage Collection",
+            children: [
+              {
+                id: "j-3",
+                title: "Stack vs Heap vs Metaspace & OOM vs StackOverflowError",
+                level: "Basic",
+                whatWhy: "Each thread gets a private Stack (method frames, locals); all threads share the Heap (objects/arrays) and native Metaspace (class metadata).",
+                howWhen: "Infinite recursion exhausts Stack (StackOverflowError); leaking retained objects in static collections or caches exhausts Heap (OutOfMemoryError: Java heap space).",
+                traps: "Metaspace lives in native OS memory (replacing Java 7 PermGen), so unbounded dynamic proxy/classloader leaks cause OutOfMemoryError: Metaspace."
+              },
+              {
+                id: "j-4",
+                title: "Generational GC (Eden, Survivor, Old Gen) & Reference Types",
+                level: "Advanced",
+                whatWhy: "Most objects die young (weak generational hypothesis), so splitting Heap into Young (Eden + S0/S1) and Old Gen lets Minor GC reclaim short-lived objects rapidly.",
+                howWhen: "Know Strong, SoftReference (cleared before OOM—caches), WeakReference (cleared on next GC—WeakHashMap), and PhantomReference (post-mortem cleanup via Cleaner).",
+                traps: "Calling System.gc() is only a HINT, never a guarantee. Objects with circular references ARE collected (Java uses GC root reachability, not reference counting). finalize() is deprecated/removed—never rely on it for resource cleanup."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "d6",
+        title: "6. Exception Handling",
+        children: [
+          {
+            id: "d6-s1",
+            title: "Hierarchy, Propagation & Overriding",
+            children: [
+              {
+                id: "e-1",
+                title: "Throwable: Error vs Checked Exception vs Unchecked RuntimeException",
+                level: "Basic",
+                whatWhy: "Separates fatal JVM failures (Error), recoverable external conditions enforced at compile time (Checked), and programming bugs (RuntimeException).",
+                howWhen: "Catch specific exceptions (subclass before superclass in catch order), preserve root causes with super(msg, cause), and never swallow exceptions with empty catch blocks.",
+                traps: "Putting catch (Exception e) before catch (IOException e) is a compile error (unreachable code). In multi-catch catch (IOException | SQLException e), the parameter e is implicitly FINAL and the types cannot have a parent-child relationship."
+              },
+              {
+                id: "e-2",
+                title: "Checked Exception Overriding Rules & Custom Exceptions",
+                level: "Medium",
+                whatWhy: "Subclasses must honor the superclass contract (Liskov): callers catching the parent's checked exceptions must not be surprised by new broader checked exceptions.",
+                howWhen: "An override may declare the same, narrower, or NO checked exceptions—never broader ones. Unchecked RuntimeExceptions can always be added freely.",
+                traps: "If a superclass method declares NO throws clause, a subclass override CANNOT throw a checked Exception (like IOException), forcing you to wrap it in an unchecked exception."
+              }
+            ]
+          },
+          {
+            id: "d6-s2",
+            title: "finally & try-with-resources",
+            children: [
+              {
+                id: "e-3",
+                title: "finally Block Edge Cases & return-in-finally Anti-Pattern",
+                level: "Medium",
+                whatWhy: "Guarantees cleanup code executes whether try succeeds or throws an exception.",
+                howWhen: "Only skipped on System.exit(), fatal JVM crash, power loss, or killed daemon threads.",
+                traps: "HUGE TRAP: A return statement or thrown exception inside finally SILENTLY SWALLOWS the original return value or exception from the try/catch block! Never put return inside finally."
+              },
+              {
+                id: "e-4",
+                title: "try-with-resources, AutoCloseable & Suppressed Exceptions",
+                level: "Advanced",
+                whatWhy: "Automatically closes resources implementing AutoCloseable in reverse declaration order, preventing file/socket handle leaks.",
+                howWhen: "Always use try-with-resources for streams, readers, JDBC connections, and Files.lines().",
+                traps: "If BOTH try body AND close() throw exceptions, try-with-resources propagates the PRIMARY try exception and attaches close()'s exception via addSuppressed() (readable via e.getSuppressed())—unlike manual finally which would lose the primary exception!"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "d7",
+        title: "7. Generics, Reflection & Annotations",
+        children: [
+          {
+            id: "d7-s1",
+            title: "Generics, Type Erasure & Wildcards",
+            children: [
+              {
+                id: "g-1",
+                title: "Generic Classes, Methods, Bounded Types & Type Erasure",
+                level: "Medium",
+                whatWhy: "Provides compile-time type safety without casting, while maintaining backward binary compatibility with pre-Java 5 bytecode via type erasure.",
+                howWhen: "At runtime, List<String> and List<Integer> both erase to raw List (or the upper bound like Comparable for <T extends Comparable<T>>).",
+                traps: "Because of erasure: you CANNOT do new T(), new T[10], instanceof List<String>, or overload two methods m(List<String>) and m(List<Integer>) (same erased signature!). Also, Generics are INVARIANT: List<Integer> is NOT a subtype of List<Number>."
+              },
+              {
+                id: "g-2",
+                title: "Wildcards & PECS Rule (? extends T vs ? super T)",
+                level: "Advanced",
+                whatWhy: "Restores safe covariance and contravariance for generic method parameters (Producer Extends, Consumer Super).",
+                howWhen: "Use List<? extends Number> when READING Numbers out of a list; use List<? super Integer> when WRITING Integers into a list.",
+                traps: "You CANNOT add any non-null element to List<? extends Number> (compiler doesn't know if the runtime list is List<Double> or List<Integer>!). Conversely, reading from List<? super Integer> only guarantees Object."
+              }
+            ]
+          },
+          {
+            id: "d7-s2",
+            title: "Reflection & Annotations",
+            children: [
+              {
+                id: "g-3",
+                title: "Reflection API & Custom Annotations (@Retention, @Target)",
+                level: "Advanced",
+                whatWhy: "Allows frameworks (JUnit, Spring, Jackson) to inspect classes, read metadata annotations, and instantiate/invoke members dynamically at runtime.",
+                howWhen: "Set @Retention(RetentionPolicy.RUNTIME) for annotations that Reflection must read; default retention is CLASS (invisible at runtime!).",
+                traps: "getDeclaredFields() returns private fields of the current class ONLY (not inherited), whereas getFields() returns public fields INCLUDING inherited ones. setAccessible(true) can be blocked by Java 9+ strong module encapsulation."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "d8",
+        title: "8. Collections Framework (Lists, Sets, Maps, Queues, Iterators)",
+        children: [
+          {
+            id: "d8-s1",
+            title: "Lists, Queues & PriorityQueue",
+            children: [
+              {
+                id: "c-1",
+                title: "ArrayList vs LinkedList vs Vector",
+                level: "Basic",
+                whatWhy: "ArrayList uses a contiguous dynamic array (cache-friendly, O(1) random access, 1.5x resize); LinkedList uses doubly-linked nodes (O(1) head/tail ops, O(n) index lookup).",
+                howWhen: "Default to ArrayList almost always; LinkedList has high per-node memory overhead and poor CPU cache locality. Vector is legacy synchronized.",
+                traps: "list.remove(1) on List<Integer> removes INDEX 1, not the Integer value 1! To remove the value, call list.remove(Integer.valueOf(1)). Also, list.subList() returns a live VIEW—structural edits to the parent list invalidate the subList with ConcurrentModificationException."
+              },
+              {
+                id: "c-2",
+                title: "ArrayDeque (Stack/Queue) & PriorityQueue (Binary Heap)",
+                level: "Medium",
+                whatWhy: "ArrayDeque is a fast, unsynchronized resizable circular array replacing legacy synchronized Stack; PriorityQueue maintains a min-heap (or custom Comparator heap) for O(log n) offer/poll.",
+                howWhen: "Use ArrayDeque for LIFO stacks and BFS queues; use PriorityQueue for Top-K problems.",
+                traps: "Iterating over a PriorityQueue with for-each does NOT visit elements in sorted order—it only guarantees the HEAD (peek/poll) is the smallest! Neither ArrayDeque nor PriorityQueue allows null elements."
+              }
+            ]
+          },
+          {
+            id: "d8-s2",
+            title: "Sets & Ordering (Comparable vs Comparator)",
+            children: [
+              {
+                id: "c-3",
+                title: "HashSet vs LinkedHashSet vs TreeSet vs EnumSet",
+                level: "Basic",
+                whatWhy: "Guarantees unique elements with different ordering/performance tradeoffs: O(1) unordered (HashSet), insertion-ordered (LinkedHashSet), sorted O(log n) (TreeSet), or ultra-fast bit-vector (EnumSet).",
+                howWhen: "HashSet is backed internally by a HashMap with a dummy PRESENT value; TreeSet uses a Red-Black Tree (TreeMap).",
+                traps: "TreeSet rejects null (throws NPE on comparison) and determines uniqueness by compareTo() == 0, NOT equals()! If your Comparator returns 0 for two distinct objects (e.g., same salary), TreeSet silently drops the second object."
+              },
+              {
+                id: "c-4",
+                title: "Comparable vs Comparator",
+                level: "Basic",
+                whatWhy: "Comparable defines a class's single natural order via compareTo(); Comparator defines external, multiple custom sort orders via compare().",
+                howWhen: "Use Comparator.comparing(Emp::getSalary).thenComparing(Emp::getName) and Comparator.nullsLast() for clean, null-safe sorting.",
+                traps: "Subtraction comparator (a, b) -> a - b overflows when comparing Integer.MIN_VALUE and positive ints! Always use Integer.compare(a, b)."
+              }
+            ]
+          },
+          {
+            id: "d8-s3",
+            title: "Maps & HashMap Deep Internals",
+            children: [
+              {
+                id: "c-5",
+                title: "HashMap Internals (Hashing, Buckets, Load Factor 0.75, Treeification)",
+                level: "Medium",
+                whatWhy: "Achieves O(1) average lookup by mapping keys via hash perturbation and (n - 1) & hash into a power-of-2 bucket array.",
+                howWhen: "Default capacity is 16, load factor 0.75 (resizes at 12 entries). In Java 8+, when a bucket's linked list exceeds 8 nodes AND table capacity >= 64, it converts into a Red-Black Tree for O(log n) worst-case lookup.",
+                traps: "HashMap allows ONE null key (always stored in bucket 0) and multiple null values, whereas Hashtable and ConcurrentHashMap forbid null keys AND null values (ConcurrentHashMap forbids null values to avoid ambiguity between 'missing key' and 'mapped to null' in concurrent get())."
+              },
+              {
+                id: "c-6",
+                title: "equals() & hashCode() Contract & Mutable Key Loophole",
+                level: "Advanced",
+                whatWhy: "Hash-based collections locate the bucket using hashCode() first, then verify exact match inside the bucket using equals().",
+                howWhen: "Contract: if a.equals(b) is true, a.hashCode() MUST equal b.hashCode(). Reverse is not required (collisions are valid).",
+                traps: "If you override equals() without hashCode(), two equal keys hash to different buckets and map.get() returns null! Even worse: mutating a field used in hashCode() AFTER inserting the key orphans the entry—you can neither get() nor remove() it, creating a memory leak."
+              },
+              {
+                id: "c-7",
+                title: "LinkedHashMap (LRU Cache), TreeMap, WeakHashMap & IdentityHashMap",
+                level: "Advanced",
+                whatWhy: "Specialized Maps for ordering, caching, and memory semantics: LinkedHashMap tracks insertion/access order; WeakHashMap lets GC reclaim unreferenced keys; IdentityHashMap compares keys with == instead of equals().",
+                howWhen: "Build an O(1) LRU cache by passing accessOrder=true to LinkedHashMap and overriding removeEldestEntry(e) -> size() > max.",
+                traps: "WeakHashMap only holds WEAK references to KEYS (not values)—if the value strongly references the key, the entry will NEVER be garbage collected!"
+              },
+              {
+                id: "c-8",
+                title: "Unmodifiable Views vs Truly Immutable Collections (List.of / copyOf)",
+                level: "Medium",
+                whatWhy: "Protects internal collections from external mutation by callers.",
+                howWhen: "Prefer List.of() / List.copyOf() / Map.copyOf() (Java 9/10+) over Collections.unmodifiableList().",
+                traps: "Collections.unmodifiableList(src) is only a READ-ONLY WRAPPER—mutating src still changes the wrapped list! List.of() and copyOf() reject null elements with NPE and reject duplicate keys in Map.of()."
+              }
+            ]
+          },
+          {
+            id: "d8-s4",
+            title: "Iterators & Concurrent Collections",
+            children: [
+              {
+                id: "c-9",
+                title: "Fail-Fast (ConcurrentModificationException) vs Fail-Safe Iterators",
+                level: "Medium",
+                whatWhy: "Fail-fast iterators detect structural modifications via a modCount counter to fail immediately instead of exhibiting undefined behavior.",
+                howWhen: "Remove items safely during iteration using Iterator.remove() or list.removeIf(predicate). Use CopyOnWriteArrayList for read-heavy, rare-write concurrent lists.",
+                traps: "ConcurrentModificationException happens in SINGLE-THREADED code whenever you call list.remove() inside an enhanced for-each loop! Subtle quirk: removing the SECOND-TO-LAST element in ArrayList inside for-each sometimes exits WITHOUT throwing CME because cursor == size!"
+              },
+              {
+                id: "c-10",
+                title: "ConcurrentHashMap Internals (Java 7 Segments vs Java 8+ CAS + Per-Bin Sync)",
+                level: "Advanced",
+                whatWhy: "Provides high-throughput thread-safe Map operations without locking the entire table like Hashtable or Collections.synchronizedMap().",
+                howWhen: "Java 8+ uses lock-free CAS for inserting into empty buckets, synchronized on only the single bucket head node on collisions, and lock-free volatile reads.",
+                traps: "Compound check-then-act (if (!map.containsKey(k)) map.put(k, v)) is STILL a race condition on ConcurrentHashMap! Always use atomic methods: putIfAbsent(), computeIfAbsent(), or merge()."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "d9",
+        title: "9. Java 8+ Functional Programming, Streams & Optional",
+        children: [
+          {
+            id: "d9-s1",
+            title: "Lambdas & Functional Interfaces",
+            children: [
+              {
+                id: "f-1",
+                title: "Functional Interfaces (Predicate, Function, Consumer, Supplier) & Method Refs",
+                level: "Basic",
+                whatWhy: "Enables passing behavior as concise values using Single Abstract Method (SAM) interfaces.",
+                howWhen: "Use Predicate (T->boolean), Function (T->R), Consumer (T->void), Supplier (()->T), and method references (String::toLowerCase) for clean pipelines.",
+                traps: "Inside a lambda, 'this' refers to the ENCLOSING class instance—NOT the lambda itself (unlike anonymous inner classes where 'this' refers to the anonymous class!)."
+              },
+              {
+                id: "f-2",
+                title: "Effectively Final Variable Capture in Lambdas",
+                level: "Medium",
+                whatWhy: "Lambdas capture local stack variables by VALUE because the lambda may execute after the enclosing method returns or on a different thread.",
+                howWhen: "Local variables referenced inside a lambda must never be reassigned; use AtomicInteger or reduce/collect instead of mutating a counter.",
+                traps: "Instance fields and static fields do NOT need to be final inside lambdas (because the lambda captures 'this'), and mutating an array int[] count = {0}; compiles—but is an unsafe anti-pattern in parallel streams."
+              }
+            ]
+          },
+          {
+            id: "d9-s2",
+            title: "Stream Pipelines, Collectors & Parallel Streams",
+            children: [
+              {
+                id: "f-3",
+                title: "Lazy Intermediate vs Eager Terminal Ops & Single-Use Stream Rule",
+                level: "Basic",
+                whatWhy: "Streams fuse multiple intermediate ops (filter, map) into a single lazy pass, supporting short-circuiting (findFirst, limit) without intermediate lists.",
+                howWhen: "Nothing executes until a terminal op (collect, count, forEach) runs. Streams never mutate their source collection.",
+                traps: "Reusing a consumed stream throws IllegalStateException. Putting peek() without a terminal op prints nothing. Ordering matters: filter() before map() or sorted() avoids wasted work; sorted() on an infinite Stream hangs forever!"
+              },
+              {
+                id: "f-4",
+                title: "map() vs flatMap(), groupingBy(), reduce() & toMap() Collisions",
+                level: "Medium",
+                whatWhy: "map() transforms 1-to-1; flatMap() flattens nested streams (1-to-many); Collectors aggregate into Maps, Lists, counts, and stats.",
+                howWhen: "Use Collectors.groupingBy(k, downstream) for multi-level aggregation and reduce(identity, accumulator) for immutable folding.",
+                traps: "Collectors.toMap(k, v) throws IllegalStateException on DUPLICATE KEYS unless you pass a 3rd merge-function arg: (a, b) -> b! Also, Stream.toList() (Java 16+) returns an UNMODIFIABLE list (unlike Collectors.toList() which returns a mutable ArrayList)."
+              },
+              {
+                id: "f-5",
+                title: "Parallel Streams Pitfalls (ForkJoinPool Starvation & Side Effects)",
+                level: "Advanced",
+                whatWhy: "Splits data via Spliterator across CPU cores to speed up CPU-bound transformations on large splittable sources (arrays, ArrayList).",
+                howWhen: "Only use for large, CPU-intensive, stateless, non-blocking workloads.",
+                traps: "ALL parallelStream() calls share ONE global ForkJoinPool.commonPool()! Blocking I/O (HTTP/DB calls) inside a parallel stream starves the entire JVM. Mutating an external ArrayList inside parallel forEach() causes silent data loss or ArrayIndexOutOfBoundsException."
+              }
+            ]
+          },
+          {
+            id: "d9-s3",
+            title: "Optional Deep Dive",
+            children: [
+              {
+                id: "f-6",
+                title: "Optional.of vs ofNullable, orElse() vs orElseGet() & Anti-Patterns",
+                level: "Medium",
+                whatWhy: "Explicitly communicates 'value may be absent' in method return types to eliminate surprise NullPointerExceptions.",
+                howWhen: "Chain with map/flatMap/filter and unwrap with orElseGet() or orElseThrow().",
+                traps: "CLASSIC INTERVIEW TRAP: orElse(expensiveCall()) ALWAYS executes expensiveCall() even when Optional is PRESENT! Use orElseGet(() -> expensiveCall()) for lazy evaluation. Optional.of(null) throws NPE immediately (use ofNullable). Never use Optional as a field or method parameter (not Serializable)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "d10",
+        title: "10. File I/O, NIO.2, Serialization & Modern Date/Time API",
+        children: [
+          {
+            id: "d10-s1",
+            title: "I/O, NIO.2 & Serialization",
+            children: [
+              {
+                id: "io-1",
+                title: "Byte Streams vs Character Streams & BufferedReader vs Files.lines()",
+                level: "Basic",
+                whatWhy: "InputStream/OutputStream handle raw binary bytes; Reader/Writer handle character encodings (always specify StandardCharsets.UTF_8).",
+                howWhen: "Use Files.lines(path) or BufferedReader for large files instead of Files.readAllLines() (which loads the entire file into Heap).",
+                traps: "Files.lines(path) holds an open OS file descriptor—if you don't wrap it in try-with-resources, you leak file handles even after the Stream finishes!"
+              },
+              {
+                id: "io-2",
+                title: "Serialization (serialVersionUID, transient & Constructor Bypass)",
+                level: "Advanced",
+                whatWhy: "Converts Java object graphs to byte streams and back, with serialVersionUID guarding class version compatibility.",
+                howWhen: "Mark sensitive or non-serializable fields transient; prefer JSON/Protobuf over Java binary serialization in modern systems.",
+                traps: "Static fields are NOT serialized (they belong to the class). Deserialization does NOT invoke the class's constructor—it runs the first non-serializable superclass's no-arg constructor (failing with InvalidClassException if missing!)."
+              }
+            ]
+          },
+          {
+            id: "d10-s2",
+            title: "Modern java.time API",
+            children: [
+              {
+                id: "io-3",
+                title: "LocalDate/DateTime, Instant, ZonedDateTime, Duration vs Period",
+                level: "Medium",
+                whatWhy: "Replaces legacy mutable, 0-indexed-month java.util.Date and Calendar with clean, immutable, thread-safe ISO-8601 types.",
+                howWhen: "Store timestamps as Instant (UTC epoch), human dates as LocalDate, timezone-aware schedules as ZonedDateTime. Use Duration for time (hours/sec) and Period for calendar dates (years/months/days).",
+                traps: "Legacy SimpleDateFormat is NOT thread-safe—sharing a static instance across threads silently corrupts parsed dates! Modern DateTimeFormatter IS immutable and thread-safe. Remember all java.time types are immutable: date.plusDays(1) does nothing unless you assign the return value."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "d11",
+        title: "11. Multithreading & Concurrency (Complete Deep Dive)",
+        children: [
+          {
+            id: "d11-s1",
+            title: "Thread Fundamentals, Lifecycle & Interruption",
+            children: [
+              {
+                id: "m-1",
+                title: "Thread Lifecycle (6 States), Thread vs Runnable vs Callable/Future",
+                level: "Basic",
+                whatWhy: "Threads enable concurrent execution within a JVM process. States: NEW, RUNNABLE, BLOCKED (waiting for monitor lock), WAITING, TIMED_WAITING, TERMINATED.",
+                howWhen: "Prefer Runnable or Callable<V> (returns a value + throws checked exceptions via Future.get()) over extending Thread.",
+                traps: "Calling thread.run() executes synchronously on the CURRENT thread—no new thread starts! Calling thread.start() twice throws IllegalThreadStateException even after the thread terminates."
+              },
+              {
+                id: "m-2",
+                title: "Daemon Threads, Thread.join() & Cooperative Thread.interrupt()",
+                level: "Medium",
+                whatWhy: "Daemon threads (like GC) run in the background and do not prevent JVM exit; interrupt() is Java's safe cooperative cancellation mechanism (replacing unsafe Thread.stop()).",
+                howWhen: "Check Thread.currentThread().isInterrupted() in loops and respect InterruptedException.",
+                traps: "CRITICAL TRAP: Catching InterruptedException CLEARS the thread's interrupt flag! If you catch it and don't rethrow, you MUST restore it with Thread.currentThread().interrupt() so callers know cancellation was requested. Also, JVM kills daemon threads abruptly without running their finally blocks!"
+              }
+            ]
+          },
+          {
+            id: "d11-s2",
+            title: "Synchronization, wait/notify & Java Memory Model (JMM)",
+            children: [
+              {
+                id: "m-3",
+                title: "Race Conditions, synchronized Monitor Locks & Reentrancy",
+                level: "Basic",
+                whatWhy: "Prevents corrupted shared state during check-then-act or read-modify-write operations by enforcing mutual exclusion and memory visibility.",
+                howWhen: "Synchronize on a private final lock object rather than 'this' or String literals (which external code can lock on accidentally).",
+                traps: "synchronized instance methods lock on 'this', while synchronized static methods lock on MyClass.class—they use TWO DIFFERENT locks and DO NOT block each other! Also, synchronized is reentrant (a thread holding a lock can re-enter another synchronized method on the same lock without self-deadlocking)."
+              },
+              {
+                id: "m-4",
+                title: "Object.wait() / notify() / notifyAll() vs Thread.sleep()",
+                level: "Medium",
+                whatWhy: "Enables inter-thread producer-consumer signaling on a shared monitor lock.",
+                howWhen: "wait()/notify() must be called inside a synchronized block on that same monitor; wait() RELEASES the lock, while sleep() KEEPS all locks.",
+                traps: "ALWAYS call wait() inside a WHILE loop, never an IF block! Why? Spurious wakeups (OS can wake a waiting thread without notify) and another thread grabbing the condition before you re-acquire the lock. Calling wait() outside synchronized throws IllegalMonitorStateException."
+              },
+              {
+                id: "m-5",
+                title: "volatile Keyword & Java Memory Model (Happens-Before)",
+                level: "Advanced",
+                whatWhy: "CPU cores cache variables locally and compilers reorder instructions; volatile forces reads/writes to main memory and creates a happens-before visibility barrier.",
+                howWhen: "Use volatile for simple state flags (volatile boolean running = true) or double-checked locking Singletons.",
+                traps: "volatile guarantees VISIBILITY and ORDERING, NOT ATOMICITY! volatile int count; count++; STILL loses updates under concurrency because it is 3 bytecode ops (read, add, write). Use AtomicInteger instead."
+              }
+            ]
+          },
+          {
+            id: "d11-s3",
+            title: "Atomics, Explicit Locks & ThreadLocal",
+            children: [
+              {
+                id: "m-6",
+                title: "Atomic Classes (CAS), LongAdder & ABA Problem",
+                level: "Advanced",
+                whatWhy: "Lock-free thread safety using hardware Compare-And-Swap (CAS) instructions, avoiding OS thread context-switch overhead under low-to-moderate contention.",
+                howWhen: "Use AtomicInteger/AtomicReference for counters/flags; use LongAdder under heavy write contention (stripes cells to avoid cache-line bouncing).",
+                traps: "ABA problem: a value changes A -> B -> A between read and CAS, fooling CAS into thinking nothing changed (solved by AtomicStampedReference with a version stamp)."
+              },
+              {
+                id: "m-7",
+                title: "ReentrantLock, tryLock(timeout), Fairness & ReadWriteLock",
+                level: "Medium",
+                whatWhy: "Offers richer control than synchronized: timed/interruptible lock acquisition (tryLock), fairness ordering, multiple Condition queues, and concurrent reads with ReadWriteLock.",
+                howWhen: "ALWAYS acquire before try and call lock.unlock() inside finally so exceptions never leave a lock permanently held.",
+                traps: "Forgetting unlock() in finally causes permanent hangs (unlike synchronized which releases automatically). Fair locks prevent starvation but significantly reduce throughput."
+              },
+              {
+                id: "m-8",
+                title: "ThreadLocal Isolation & ThreadLocalMap Memory Leak Trap",
+                level: "Advanced",
+                whatWhy: "Gives each thread its own isolated copy of a variable (e.g., user context, WebDriver, transaction ID) with zero synchronization contention.",
+                howWhen: "Initialize via ThreadLocal.withInitial(...) and ALWAYS clean up with threadLocal.remove() in a finally block.",
+                traps: "MEMORY LEAK LOOPHOLE: Each Thread holds a ThreadLocalMap with WeakReference keys but STRONG references to values. In thread pools (Tomcat, ExecutorService, TestNG), worker threads live forever—if you forget remove(), stale values leak in memory AND bleed into the next task reusing that thread!"
+              }
+            ]
+          },
+          {
+            id: "d11-s4",
+            title: "Executors, Synchronizers, Async, Deadlocks & Virtual Threads",
+            children: [
+              {
+                id: "m-9",
+                title: "ExecutorService, ThreadPoolExecutor & Rejection Policies",
+                level: "Medium",
+                whatWhy: "Reuses a bounded pool of worker threads to avoid the high memory/CPU cost of spawning unbounded OS threads per task.",
+                howWhen: "Always call shutdown() + awaitTermination() so non-daemon pool threads don't keep the JVM alive forever.",
+                traps: "Executors.newFixedThreadPool() uses an UNBOUNDED LinkedBlockingQueue (risking OOM if tasks arrive faster than processed), and newCachedThreadPool() spawns UNBOUNDED threads! In production, configure ThreadPoolExecutor explicitly with bounded queue + CallerRunsPolicy or AbortPolicy. Also, submit() swallows uncaught exceptions inside Future until get() is called!"
+              },
+              {
+                id: "m-10",
+                title: "CountDownLatch vs CyclicBarrier vs Semaphore vs Phaser",
+                level: "Medium",
+                whatWhy: "High-level coordination primitives: CountDownLatch waits for N one-shot events; CyclicBarrier synchronizes N threads at a reusable rendezvous; Semaphore caps concurrent permits.",
+                howWhen: "Use Semaphore to throttle concurrent connections/API calls; CountDownLatch to wait for startup or fire simultaneous bursts.",
+                traps: "CountDownLatch CANNOT be reset once it reaches zero (use CyclicBarrier or Phaser for multi-phase reuse). Calling Semaphore.release() WITHOUT acquiring first actually INCREASES available permits beyond the initial limit!"
+              },
+              {
+                id: "m-11",
+                title: "CompletableFuture (thenApply vs thenCompose, allOf, Timeouts)",
+                level: "Advanced",
+                whatWhy: "Non-blocking, composable asynchronous pipelines solving Future.get()'s blocking limitation.",
+                howWhen: "Use thenApply() for synchronous mapping, thenCompose() to flatten nested CompletableFutures, thenCombine() for two independent futures, and exceptionally()/handle() for recovery.",
+                traps: "supplyAsync() without an explicit Executor defaults to ForkJoinPool.commonPool() (blocking I/O starves parallel streams!). Also, thenApply() may run on the caller thread if already completed, whereas thenApplyAsync() guarantees execution on the executor."
+              },
+              {
+                id: "m-12",
+                title: "Deadlock, Livelock, Starvation & jstack Diagnostics",
+                level: "Advanced",
+                whatWhy: "Deadlock occurs when threads wait forever in a cycle (Mutual Exclusion, Hold-and-Wait, No Preemption, Circular Wait); Livelock keeps threads busy retrying without progress.",
+                howWhen: "Prevent deadlocks by enforcing a strict global lock ordering or using tryLock(timeout). Diagnose hung JVMs with jstack <pid>.",
+                traps: "Locking on dynamic objects (e.g., transfer(fromAccount, toAccount)) deadlocks if Thread 1 transfers A->B while Thread 2 transfers B->A! Always lock in deterministic ID order (minId first, maxId second)."
+              },
+              {
+                id: "m-13",
+                title: "Java 21 Virtual Threads (Project Loom) & Carrier Pinning Trap",
+                level: "Advanced",
+                whatWhy: "Lightweight JVM-managed threads that unmount from OS carrier threads during blocking I/O, letting simple blocking code scale to hundreds of thousands of concurrent requests.",
+                howWhen: "Spawn via Executors.newVirtualThreadPerTaskExecutor() for I/O-bound workloads—never pool virtual threads!",
+                traps: "CARRIER PINNING TRAP (Java 21–23): Executing blocking I/O inside a synchronized block (or native JNI call) PINS the virtual thread to its OS carrier thread, destroying scalability! Use ReentrantLock instead of synchronized around I/O (fixed in Java 24 JEP 491). Also avoid heavy ThreadLocal caches on millions of virtual threads (use ScopedValue)."
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "java_complete_tree_v2";
+
+    const state = {
+      checked: new Set(),
+      collapsed: new Set(),
+      openGuides: new Set(),
+      allGuidesOpen: false,
+      search: "",
+      status: "all",
+      level: "all"
+    };
+
+    function getAllLeaves() {
+      const leaves = [];
+      for (const domain of SYLLABUS_TREE) {
+        for (const sub of domain.children) {
+          for (const leaf of sub.children) leaves.push(leaf);
+        }
+      }
+      return leaves;
+    }
+
+    function getSubLeaves(sub) {
+      return sub.children;
+    }
+
+    function getDomainLeaves(domain) {
+      const out = [];
+      for (const sub of domain.children) {
+        for (const leaf of sub.children) out.push(leaf);
+      }
+      return out;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.checked)) state.checked = new Set(parsed.checked);
+        if (Array.isArray(parsed.collapsed)) state.collapsed = new Set(parsed.collapsed);
+      } catch (err) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          checked: Array.from(state.checked),
+          collapsed: Array.from(state.collapsed)
+        }));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add("hidden"), 2400);
+    }
+
+    function levelBadgeClass(level) {
+      if (level === "Basic") return "bg-emerald-50 text-emerald-800 border-emerald-200";
+      if (level === "Medium") return "bg-amber-50 text-amber-800 border-amber-200";
+      return "bg-violet-50 text-violet-800 border-violet-200";
+    }
+
+    function leafMatchesFilter(leaf, subTitle, domainTitle) {
+      if (state.level !== "all" && leaf.level !== state.level) return false;
+      const isDone = state.checked.has(leaf.id);
+      if (state.status === "done" && !isDone) return false;
+      if (state.status === "todo" && isDone) return false;
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        const hay = (
+          leaf.title + " " + leaf.level + " " +
+          leaf.whatWhy + " " + leaf.howWhen + " " + leaf.traps + " " +
+          subTitle + " " + domainTitle
+        ).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function updateStats() {
+      const leaves = getAllLeaves();
+      const total = leaves.length;
+      let done = 0;
+      const byLevel = {
+        Basic: { total: 0, done: 0 },
+        Medium: { total: 0, done: 0 },
+        Advanced: { total: 0, done: 0 }
+      };
+
+      for (const leaf of leaves) {
+        const isDone = state.checked.has(leaf.id);
+        if (isDone) done++;
+        if (byLevel[leaf.level]) {
+          byLevel[leaf.level].total++;
+          if (isDone) byLevel[leaf.level].done++;
+        }
+      }
+
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById("overall-count").textContent = `${done} / ${total} topics`;
+      document.getElementById("overall-pct").textContent = `${pct}%`;
+      document.getElementById("overall-bar").style.width = `${pct}%`;
+
+      for (const lvl of ["Basic", "Medium", "Advanced"]) {
+        const key = lvl.toLowerCase();
+        const d = byLevel[lvl].done;
+        const t = byLevel[lvl].total;
+        const p = t > 0 ? Math.round((d / t) * 100) : 0;
+        document.getElementById(`stat-${key}`).textContent = `${d} / ${t} (${p}%)`;
+        document.getElementById(`bar-${key}`).style.width = `${p}%`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTree() {
+      const container = document.getElementById("tree-container");
+      const emptyState = document.getElementById("empty-state");
+      const filterMeta = document.getElementById("filter-meta");
+      const isFiltering = state.search.trim() !== "" || state.status !== "all" || state.level !== "all";
+      const hasSearch = state.search.trim() !== "";
+
+      let visibleLeafCount = 0;
+      const domainFragments = [];
+
+      for (const domain of SYLLABUS_TREE) {
+        const domainLeaves = getDomainLeaves(domain);
+        const domainDone = domainLeaves.filter(l => state.checked.has(l.id)).length;
+        const domainPct = domainLeaves.length > 0 ? Math.round((domainDone / domainLeaves.length) * 100) : 0;
+
+        const visibleSubs = [];
+        for (const sub of domain.children) {
+          const matchingLeaves = sub.children.filter(leaf => leafMatchesFilter(leaf, sub.title, domain.title));
+          if (matchingLeaves.length > 0) {
+            visibleSubs.push({ sub, matchingLeaves });
+            visibleLeafCount += matchingLeaves.length;
+          }
+        }
+
+        if (visibleSubs.length === 0) continue;
+
+        const domainCollapsed = !isFiltering && state.collapsed.has(domain.id);
+        let subsHtml = "";
+
+        if (!domainCollapsed) {
+          const subItemsHtml = visibleSubs.map(({ sub, matchingLeaves }) => {
+            const subLeaves = getSubLeaves(sub);
+            const subDone = subLeaves.filter(l => state.checked.has(l.id)).length;
+            const subCollapsed = !isFiltering && state.collapsed.has(sub.id);
+
+            let leavesHtml = "";
+            if (!subCollapsed) {
+              leavesHtml = `
+                <div class="tree-branch mt-1.5 space-y-1.5">
+                  ${matchingLeaves.map(leaf => {
+                    const checked = state.checked.has(leaf.id);
+                    const guideOpen = state.allGuidesOpen || hasSearch || state.openGuides.has(leaf.id);
+                    return `
+                      <div class="tree-node tree-leaf rounded-lg border ${guideOpen ? "border-slate-200 bg-slate-50/70" : "border-transparent hover:bg-slate-50"} transition ${checked ? "leaf-done" : ""}">
+                        <div class="flex items-start gap-2.5 py-2 px-2.5">
+                          <input type="checkbox" class="tree-cb mt-0.5" data-type="leaf" data-id="${leaf.id}" ${checked ? "checked" : ""}>
+                          <button type="button" data-guide="${leaf.id}" class="flex-1 text-left text-sm font-medium text-slate-800 hover:text-blue-700 leading-snug leaf-title transition">
+                            ${escapeHtml(leaf.title)}
+                          </button>
+                          <div class="flex items-center gap-1.5 shrink-0 mt-0.5">
+                            <span class="text-[11px] font-medium border px-1.5 py-0.5 rounded ${levelBadgeClass(leaf.level)}">${escapeHtml(leaf.level)}</span>
+                            <button type="button" data-guide="${leaf.id}" class="text-[11px] font-medium px-2 py-0.5 rounded border ${guideOpen ? "border-blue-300 bg-blue-50 text-blue-800" : "border-slate-200 bg-white text-slate-600 hover:text-blue-700 hover:border-blue-200"} transition">
+                              ${guideOpen ? "Hide Guide" : "Deep Dive"}
+                            </button>
+                          </div>
+                        </div>
+                        ${guideOpen ? `
+                          <div class="px-3 pb-3 pt-1 ml-6 mr-2 space-y-2 text-xs leading-relaxed border-t border-slate-200/80">
+                            <div class="pt-2">
+                              <span class="font-semibold text-blue-800 uppercase tracking-wide text-[10px]">What &amp; Why</span>
+                              <p class="text-slate-700 mt-0.5">${escapeHtml(leaf.whatWhy)}</p>
+                            </div>
+                            <div>
+                              <span class="font-semibold text-teal-800 uppercase tracking-wide text-[10px]">How &amp; When</span>
+                              <p class="text-slate-700 mt-0.5">${escapeHtml(leaf.howWhen)}</p>
+                            </div>
+                            <div class="bg-rose-50/80 border border-rose-200/80 rounded-md px-2.5 py-2">
+                              <span class="font-semibold text-rose-800 uppercase tracking-wide text-[10px]">Loopholes &amp; Confusing Scenarios</span>
+                              <p class="text-slate-800 mt-0.5">${escapeHtml(leaf.traps)}</p>
+                            </div>
+                          </div>
+                        ` : ""}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              `;
+            }
+
+            return `
+              <div class="tree-node py-1.5">
+                <div class="flex items-center gap-2 py-1 px-2 rounded-lg hover:bg-slate-50">
+                  <button type="button" data-toggle="${sub.id}" aria-label="Toggle ${escapeHtml(sub.title)}" class="p-0.5 text-slate-500 hover:text-slate-800 rounded">
+                    <svg class="w-4 h-4 chevron ${subCollapsed ? "" : "rotated"}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg>
+                  </button>
+                  <input type="checkbox" class="tree-cb" data-type="sub" data-id="${sub.id}" data-domain="${domain.id}">
+                  <button type="button" data-toggle="${sub.id}" class="flex-1 text-left text-sm font-semibold text-slate-800 hover:text-blue-700 transition">${escapeHtml(sub.title)}</button>
+                  <span class="mono text-xs text-slate-500 shrink-0">${subDone}/${subLeaves.length}</span>
+                </div>
+                ${leavesHtml}
+              </div>
+            `;
+          }).join("");
+
+          subsHtml = `<div class="tree-branch mt-2 pb-1 space-y-1">${subItemsHtml}</div>`;
+        }
+
+        domainFragments.push(`
+          <section class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-toggle="${domain.id}" aria-label="Toggle ${escapeHtml(domain.title)}" class="p-1 text-slate-500 hover:text-slate-900 rounded-md hover:bg-slate-100 transition">
+                <svg class="w-4 h-4 chevron ${domainCollapsed ? "" : "rotated"}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg>
+              </button>
+              <input type="checkbox" class="tree-cb" data-type="domain" data-id="${domain.id}">
+              <button type="button" data-toggle="${domain.id}" class="flex-1 text-left text-base font-bold text-slate-900 hover:text-blue-700 transition">${escapeHtml(domain.title)}</button>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="hidden sm:block w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: ${domainPct}%;"></div>
+                </div>
+                <span class="mono text-xs font-semibold text-slate-700 w-16 text-right">${domainDone}/${domainLeaves.length}</span>
+              </div>
+            </div>
+            ${subsHtml}
+          </section>
+        `);
+      }
+
+      container.innerHTML = domainFragments.join("");
+
+      for (const domain of SYLLABUS_TREE) {
+        const domCb = container.querySelector(`input[data-type="domain"][data-id="${domain.id}"]`);
+        if (domCb) {
+          const dLeaves = getDomainLeaves(domain);
+          const dCount = dLeaves.filter(l => state.checked.has(l.id)).length;
+          domCb.checked = dCount > 0 && dCount === dLeaves.length;
+          domCb.indeterminate = dCount > 0 && dCount < dLeaves.length;
+        }
+        for (const sub of domain.children) {
+          const subCb = container.querySelector(`input[data-type="sub"][data-id="${sub.id}"]`);
+          if (subCb) {
+            const sLeaves = getSubLeaves(sub);
+            const sCount = sLeaves.filter(l => state.checked.has(l.id)).length;
+            subCb.checked = sCount > 0 && sCount === sLeaves.length;
+            subCb.indeterminate = sCount > 0 && sCount < sLeaves.length;
+          }
+        }
+      }
+
+      emptyState.classList.toggle("hidden", visibleLeafCount > 0);
+      if (isFiltering) {
+        filterMeta.classList.remove("hidden");
+        filterMeta.textContent = `Showing ${visibleLeafCount} matching topic${visibleLeafCount === 1 ? "" : "s"} across ${domainFragments.length} domain${domainFragments.length === 1 ? "" : "s"}.`;
+      } else {
+        filterMeta.classList.add("hidden");
+      }
+
+      const toggleNotesBtn = document.getElementById("btn-toggle-notes");
+      toggleNotesBtn.textContent = state.allGuidesOpen ? "Hide All Guides" : "Show All Guides";
+
+      updateStats();
+    }
+
+    function setLeavesChecked(leaves, checked) {
+      for (const leaf of leaves) {
+        if (checked) state.checked.add(leaf.id);
+        else state.checked.delete(leaf.id);
+      }
+      saveState();
+      renderTree();
+    }
+
+    function findDomain(id) {
+      return SYLLABUS_TREE.find(d => d.id === id);
+    }
+
+    function findSub(domainId, subId) {
+      const d = findDomain(domainId);
+      return d ? d.children.find(s => s.id === subId) : null;
+    }
+
+    document.getElementById("tree-container").addEventListener("change", (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement) || target.type !== "checkbox") return;
+      const type = target.dataset.type;
+      const id = target.dataset.id;
+      const isChecked = target.checked;
+
+      if (type === "leaf") {
+        if (isChecked) state.checked.add(id);
+        else state.checked.delete(id);
+        saveState();
+        renderTree();
+      } else if (type === "sub") {
+        const sub = findSub(target.dataset.domain, id);
+        if (sub) setLeavesChecked(getSubLeaves(sub), isChecked);
+      } else if (type === "domain") {
+        const domain = findDomain(id);
+        if (domain) setLeavesChecked(getDomainLeaves(domain), isChecked);
+      }
+    });
+
+    document.getElementById("tree-container").addEventListener("click", (e) => {
+      const guideBtn = e.target.closest("[data-guide]");
+      if (guideBtn) {
+        const id = guideBtn.dataset.guide;
+        if (state.allGuidesOpen) {
+          state.allGuidesOpen = false;
+          state.openGuides.clear();
+        } else if (state.openGuides.has(id)) {
+          state.openGuides.delete(id);
+        } else {
+          state.openGuides.add(id);
+        }
+        renderTree();
+        return;
+      }
+
+      const toggleBtn = e.target.closest("[data-toggle]");
+      if (!toggleBtn) return;
+      const id = toggleBtn.dataset.toggle;
+      if (state.collapsed.has(id)) state.collapsed.delete(id);
+      else state.collapsed.add(id);
+      saveState();
+      renderTree();
+    });
+
+    document.getElementById("btn-expand-all").addEventListener("click", () => {
+      state.collapsed.clear();
+      saveState();
+      renderTree();
+    });
+
+    document.getElementById("btn-collapse-all").addEventListener("click", () => {
+      for (const domain of SYLLABUS_TREE) {
+        state.collapsed.add(domain.id);
+        for (const sub of domain.children) state.collapsed.add(sub.id);
+      }
+      saveState();
+      renderTree();
+    });
+
+    document.getElementById("btn-toggle-notes").addEventListener("click", () => {
+      state.allGuidesOpen = !state.allGuidesOpen;
+      if (!state.allGuidesOpen) state.openGuides.clear();
+      else state.collapsed.clear();
+      renderTree();
+    });
+
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const leaves = getAllLeaves();
+      const done = leaves.filter(l => state.checked.has(l.id)).length;
+      const pct = leaves.length > 0 ? Math.round((done / leaves.length) * 100) : 0;
+      const lines = [
+        `Complete Java Revision Progress: ${done}/${leaves.length} (${pct}%)`,
+        ...SYLLABUS_TREE.map(d => {
+          const dl = getDomainLeaves(d);
+          const dd = dl.filter(l => state.checked.has(l.id)).length;
+          return `- ${d.title}: ${dd}/${dl.length} (${Math.round((dd / dl.length) * 100)}%)`;
+        })
+      ];
+      const text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("Progress summary copied to clipboard"),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Progress summary copied to clipboard");
+      } catch (err) {
+        showToast("Could not copy automatically");
+      }
+      document.body.removeChild(ta);
+    }
+
+    const resetModal = document.getElementById("reset-modal");
+    document.getElementById("btn-reset").addEventListener("click", () => resetModal.classList.remove("hidden"));
+    document.getElementById("btn-cancel-reset").addEventListener("click", () => resetModal.classList.add("hidden"));
+    document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+      state.checked.clear();
+      saveState();
+      renderTree();
+      resetModal.classList.add("hidden");
+      showToast("All progress reset");
+    });
+
+    const searchInput = document.getElementById("search-input");
+    const clearSearchBtn = document.getElementById("btn-clear-search");
+    searchInput.addEventListener("input", () => {
+      state.search = searchInput.value;
+      clearSearchBtn.classList.toggle("hidden", state.search.length === 0);
+      renderTree();
+    });
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      state.search = "";
+      clearSearchBtn.classList.add("hidden");
+      renderTree();
+      searchInput.focus();
+    });
+
+    document.querySelectorAll(".status-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.status = btn.dataset.status;
+        document.querySelectorAll(".status-btn").forEach(b => {
+          const active = b.dataset.status === state.status;
+          b.className = active
+            ? "status-btn px-2.5 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm"
+            : "status-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900";
+        });
+        renderTree();
+      });
+    });
+
+    document.getElementById("level-filter").addEventListener("change", (e) => {
+      state.level = e.target.value;
+      renderTree();
+    });
+
+    document.getElementById("btn-clear-filters").addEventListener("click", () => {
+      state.search = "";
+      state.status = "all";
+      state.level = "all";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      document.getElementById("level-filter").value = "all";
+      document.querySelectorAll(".status-btn").forEach(b => {
+        const active = b.dataset.status === "all";
+        b.className = active
+          ? "status-btn px-2.5 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm"
+          : "status-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900";
+      });
+      renderTree();
+    });
+
+    loadState();
+    // Open the first topic's Deep Dive by default so the user immediately sees the What/Why/How/When/Loopholes format
+    state.openGuides.add("v-1");
+    renderTree();
+  </script>
+</body>
+</html>
