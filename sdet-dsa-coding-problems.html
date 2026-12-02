@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Senior SDET (5–6 YOE) DSA Coding Problems — Pattern-Wise Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    code, .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .tree-branch {
+      position: relative;
+      margin-left: 1.15rem;
+      padding-left: 1.15rem;
+      border-left: 1.5px solid #cbd5e1;
+    }
+    .tree-node {
+      position: relative;
+    }
+    .tree-node::before {
+      content: "";
+      position: absolute;
+      left: -1.15rem;
+      top: 1.15rem;
+      width: 0.9rem;
+      height: 1.5px;
+      background-color: #cbd5e1;
+    }
+    input[type="checkbox"].tree-cb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.1rem;
+      height: 1.1rem;
+      min-width: 1.1rem;
+      border: 1.5px solid #94a3b8;
+      border-radius: 0.28rem;
+      background: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+      position: relative;
+    }
+    input[type="checkbox"].tree-cb:hover {
+      border-color: #1d4ed8;
+    }
+    input[type="checkbox"].tree-cb:checked {
+      background-color: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+    input[type="checkbox"].tree-cb:checked::after {
+      content: "";
+      width: 0.32rem;
+      height: 0.58rem;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-0.5px, -0.5px);
+    }
+    input[type="checkbox"].tree-cb:indeterminate {
+      background-color: #0f766e;
+      border-color: #0f766e;
+    }
+    input[type="checkbox"].tree-cb:indeterminate::after {
+      content: "";
+      width: 0.56rem;
+      height: 2px;
+      background-color: #ffffff;
+      border-radius: 1px;
+    }
+    .chevron {
+      transition: transform 0.16s ease;
+    }
+    .chevron.rotated {
+      transform: rotate(90deg);
+    }
+    .leaf-done .leaf-title {
+      color: #64748b;
+      text-decoration: line-through;
+      text-decoration-color: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Header & Progress Dashboard -->
+    <header class="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-sm mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase text-blue-700 mb-1.5">
+            <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+            Senior SDET (5.8 YOE) Coding Interview Bank &bull; Java DSA Patterns
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Pattern-Wise SDET Coding Tracker</h1>
+          <p class="text-sm text-slate-600 mt-1 max-w-2xl">Curated Basic, Medium, and Complex problems across all 12 DSA and system-utility patterns expected of a ~6-year experienced SDET. Click any problem to view its <strong>Pattern Cue</strong>, <strong>Optimal Java Approach</strong>, and <strong>SDET Edge Cases</strong>.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-expand-all" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">Expand All</button>
+          <button id="btn-collapse-all" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">Collapse All</button>
+          <button id="btn-toggle-hints" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 transition">Show All Hints</button>
+          <button id="btn-export" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 transition">Copy Summary</button>
+          <button id="btn-reset" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 transition">Reset</button>
+        </div>
+      </div>
+
+      <!-- Progress Stats -->
+      <div class="mt-5 pt-5 border-t border-slate-100">
+        <div class="flex items-baseline justify-between mb-2">
+          <div class="text-sm font-semibold text-slate-800">Overall Problem-Solving Progress</div>
+          <div class="flex items-baseline gap-2">
+            <span id="overall-count" class="mono text-xs text-slate-600">0 / 0 solved</span>
+            <span id="overall-pct" class="mono text-lg font-bold text-blue-700">0%</span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="overall-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3.5 py-2.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-emerald-800">Basic (Warm-up &amp; Screening)</span>
+              <span id="stat-basic" class="mono text-slate-600">0 / 0</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="bar-basic" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3.5 py-2.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-amber-800">Medium (Core Senior SDET Bar)</span>
+              <span id="stat-medium" class="mono text-slate-600">0 / 0</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="bar-medium" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-lg px-3.5 py-2.5">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-violet-800">Complex (Staff / Bar-Raiser)</span>
+              <span id="stat-complex" class="mono text-slate-600">0 / 0</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="bar-complex" class="h-full bg-violet-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search & Filters -->
+    <section class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm mb-5">
+      <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" type="text" placeholder="Search problems, patterns, Java structures, or edge cases (e.g., Deque, LRU, Sliding Window, BFS)..." class="w-full pl-9 pr-8 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+          <button id="btn-clear-search" type="button" aria-label="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-sm font-bold px-1">&times;</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50" role="group" aria-label="Status filter">
+            <button type="button" data-status="all" class="status-btn px-2.5 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm">All</button>
+            <button type="button" data-status="todo" class="status-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900">Remaining</button>
+            <button type="button" data-status="done" class="status-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900">Solved</button>
+          </div>
+
+          <select id="level-filter" aria-label="Filter by difficulty level" class="text-xs font-medium border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="all">All Levels</option>
+            <option value="Basic">Basic Only</option>
+            <option value="Medium">Medium Only</option>
+            <option value="Complex">Complex Only</option>
+          </select>
+        </div>
+      </div>
+      <div id="filter-meta" class="text-xs text-slate-500 mt-2.5 hidden"></div>
+    </section>
+
+    <!-- Pattern Tree Container -->
+    <main id="tree-container" class="space-y-4"></main>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden bg-white border border-slate-200 rounded-xl p-10 text-center">
+      <p class="text-sm font-semibold text-slate-800">No problems match your current filter.</p>
+      <p class="text-xs text-slate-500 mt-1">Try clearing the search query or switching back to All Levels.</p>
+      <button id="btn-clear-filters" type="button" class="mt-4 px-3.5 py-1.5 text-xs font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">Clear All Filters</button>
+    </div>
+
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-sm w-full p-5 shadow-xl">
+      <h2 class="text-base font-bold text-slate-900">Reset all coding progress?</h2>
+      <p class="text-sm text-slate-600 mt-1.5">This will uncheck every solved problem across all 12 patterns. You cannot undo this action.</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="btn-cancel-reset" type="button" class="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-700">Yes, Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg"></div>
+
+  <script>
+    const DSA_PATTERNS = [
+      {
+        id: "p1",
+        title: "1. Arrays & Hashing",
+        subtitle: "Frequency maps, prefix sums, in-place indexing, and O(1) complement lookups.",
+        problems: [
+          {
+            id: "p1-1",
+            title: "Two Sum (Return Indices in One Pass)",
+            level: "Basic",
+            complexity: "O(n) / O(n)",
+            cue: "Need to find a complement pair in an unsorted array without O(n^2) nested loops.",
+            approach: "Single-pass HashMap<Integer, Integer> mapping value -> index. Check map.containsKey(target - nums[i]) before inserting nums[i].",
+            edgeCases: "Duplicate values summing to target (e.g., [3, 3], target 6), negative numbers, Integer.MAX_VALUE/MIN_VALUE overflow, empty/null array."
+          },
+          {
+            id: "p1-2",
+            title: "First Non-Repeating Character / Element in a Stream",
+            level: "Basic",
+            complexity: "O(n) / O(k)",
+            cue: "Need first unique item while preserving original encounter order.",
+            approach: "Count frequencies in int[26] (lowercase ASCII) or LinkedHashMap<Character, Integer> (Unicode/order-preserving), then return the first entry with count == 1.",
+            edgeCases: "All characters repeated (return -1 / Optional.empty), single-character input, case sensitivity, spaces and Unicode emojis."
+          },
+          {
+            id: "p1-3",
+            title: "Group Anagrams",
+            level: "Medium",
+            complexity: "O(n*k) / O(n*k)",
+            cue: "Partition strings into equivalence classes sharing identical character frequencies.",
+            approach: "Key a HashMap<String, List<String>> by a 26-count signature (e.g., #1#0#2...) or sorted char[] (O(n*k log k)). Use map.computeIfAbsent(key, k -> new ArrayList<>()).add(s).",
+            edgeCases: "Empty strings [\"\", \"\"], duplicate identical words, single-character strings, separator collision if counts > 9 without delimiters."
+          },
+          {
+            id: "p1-4",
+            title: "Product of Array Except Self (Without Division)",
+            level: "Medium",
+            complexity: "O(n) / O(1) extra",
+            cue: "Compute per-index aggregate excluding current element when division is forbidden (and zeros break division).",
+            approach: "Two passes over output int[] res: left-to-right storing running prefix product, then right-to-left multiplying by a scalar suffix product.",
+            edgeCases: "One zero in array (only zero's index is non-zero), two or more zeros (all zeros), negative numbers, array length 2."
+          },
+          {
+            id: "p1-5",
+            title: "Longest Consecutive Sequence",
+            level: "Medium",
+            complexity: "O(n) / O(n)",
+            cue: "Unsorted array asking for longest consecutive run in O(n) (sorting would be O(n log n)).",
+            approach: "Load all elements into a HashSet<Integer>. Only start counting upward from num when !set.contains(num - 1) so each sequence is walked once.",
+            edgeCases: "Empty array (return 0), duplicate elements [1, 2, 2, 3], negative sequences [-3, -2, -1, 0], single element."
+          },
+          {
+            id: "p1-6",
+            title: "Subarray Sum Equals K (Negative Numbers Allowed)",
+            level: "Complex",
+            complexity: "O(n) / O(n)",
+            cue: "Contiguous subarray sum with negative numbers—Sliding Window FAILS here because shrinking doesn't monotonically reduce sum!",
+            approach: "Maintain running prefixSum and HashMap<Integer, Integer> of prefixSum -> frequency (seed map with 0 -> 1). Add map.getOrDefault(prefixSum - k, 0) to count.",
+            edgeCases: "Subarray starting at index 0 (why map.put(0, 1) is mandatory), k = 0 with [0, 0, 0], all negative numbers."
+          },
+          {
+            id: "p1-7",
+            title: "First Missing Positive Integer (O(1) Extra Space)",
+            level: "Complex",
+            complexity: "O(n) / O(1)",
+            cue: "Unsorted array asking for smallest positive integer missing in linear time and constant space.",
+            approach: "Cyclic sort in place: place each value v in [1..n] at index v - 1 using a while swap loop (guarding nums[v - 1] != v). First index i where nums[i] != i + 1 gives i + 1.",
+            edgeCases: "Duplicate values causing infinite swap loop if guard is missing, all negative/zero numbers (return 1), already complete [1..n] (return n + 1)."
+          }
+        ]
+      },
+      {
+        id: "p2",
+        title: "2. Strings & Parsing (High-Yield for SDET)",
+        subtitle: "StringBuilder hygiene, regex pitfalls, version parsing, and expression evaluation.",
+        problems: [
+          {
+            id: "p2-1",
+            title: "Valid Anagram (ASCII & Full Unicode Follow-Up)",
+            level: "Basic",
+            complexity: "O(n) / O(1)",
+            cue: "Compare character multisets of two strings.",
+            approach: "Short-circuit if lengths differ. Increment/decrement int[26] for lowercase ASCII; use HashMap<Integer, Integer> via s.codePoints() for full Unicode.",
+            edgeCases: "Different lengths, empty strings (true), uppercase vs lowercase, Unicode surrogate pairs (emojis)."
+          },
+          {
+            id: "p2-2",
+            title: "Reverse Words in a String (Normalize Whitespace)",
+            level: "Basic",
+            complexity: "O(n) / O(n)",
+            cue: "Tokenize words with arbitrary spacing and reverse order without trailing spaces.",
+            approach: "Scan right-to-left with two pointers skipping spaces and appending each word slice to a StringBuilder (avoiding regex split overhead).",
+            edgeCases: "Leading/trailing spaces, multiple consecutive spaces/tabs, single word, all-spaces string (return \"\")."
+          },
+          {
+            id: "p2-3",
+            title: "String Compression (In-Place Run-Length Encoding)",
+            level: "Medium",
+            complexity: "O(n) / O(1)",
+            cue: "Collapse consecutive duplicate chars into char + count without extra array.",
+            approach: "Use read and write pointers on char[]. Count group length, write char, and if count > 1 write String.valueOf(count).toCharArray() digits.",
+            edgeCases: "Count >= 10 (multi-digit counts like '1','2'), single occurrence (omit '1'), all identical chars, length 1."
+          },
+          {
+            id: "p2-4",
+            title: "Compare Semantic Version Numbers (e.g., 1.02.0 vs 1.2)",
+            level: "Medium",
+            complexity: "O(n + m) / O(1)",
+            cue: "Very common SDET problem: compare dotted build/release versions ignoring leading zeros and trailing .0 segments.",
+            approach: "Parse integer revisions on the fly with two pointers stopping at '.' (or split(\"\\\\.\")—remember to escape dot!). Treat missing trailing segments as 0.",
+            edgeCases: "Leading zeros ('1.001' == '1.1'), unequal segment counts ('1.0.0' == '1'), very large revision numbers (long/BigInteger)."
+          },
+          {
+            id: "p2-5",
+            title: "Encode and Decode List of Strings (Delimiter-Safe)",
+            level: "Medium",
+            complexity: "O(n) / O(n)",
+            cue: "Serialize arbitrary strings (which may contain commas, pipes, newlines, or emojis) into one string and back.",
+            approach: "Length-prefix framing: encode each string as length + '#' + str (e.g., \"4#test0#\"). Decode by reading digits until '#', parsing length, and slicing exact substring.",
+            edgeCases: "Empty list [], list containing empty strings [\"\", \"\"], strings containing '#' and digits like \"3#abc\"."
+          },
+          {
+            id: "p2-6",
+            title: "Minimum Window Substring",
+            level: "Complex",
+            complexity: "O(n + m) / O(k)",
+            cue: "Find shortest substring in S containing every character (with multiplicity) of T.",
+            approach: "Sliding window with int[128] need[] array and a 'missing' counter. Expand right until missing == 0, then shrink left while recording minimum window [bestStart, bestLen].",
+            edgeCases: "T longer than S (return \"\"), duplicate chars in T (e.g., T = \"AA\"), no valid window exists, exact match S == T."
+          },
+          {
+            id: "p2-7",
+            title: "Basic Calculator II (+, -, *, / with Precedence)",
+            level: "Complex",
+            complexity: "O(n) / O(1)",
+            cue: "Evaluate an arithmetic string respecting operator precedence without using a script engine.",
+            approach: "Track lastOp, currentNum, lastTerm, and total. For +/- add lastTerm to total; for */÷ update lastTerm immediately (O(1) space without even needing a Stack).",
+            edgeCases: "Spaces between tokens, multi-digit numbers, integer division truncating toward zero (-3/2 == -1), single number with no operators."
+          }
+        ]
+      },
+      {
+        id: "p3",
+        title: "3. Two Pointers",
+        subtitle: "Opposite-end convergence, read/write compaction, and duplicate-skipping.",
+        problems: [
+          {
+            id: "p3-1",
+            title: "Valid Palindrome (Ignore Non-Alphanumeric & Case)",
+            level: "Basic",
+            complexity: "O(n) / O(1)",
+            cue: "Check symmetry without allocating a cleaned copy string.",
+            approach: "Left/right pointers skipping !Character.isLetterOrDigit(), comparing Character.toLowerCase(l) vs Character.toLowerCase(r).",
+            edgeCases: "Only punctuation/spaces (true), mixed digits and letters, empty string, single character."
+          },
+          {
+            id: "p3-2",
+            title: "Move Zeroes to End (Preserve Relative Order)",
+            level: "Basic",
+            complexity: "O(n) / O(1)",
+            cue: "In-place array partitioning preserving order of non-zero elements.",
+            approach: "Maintain slow write pointer; whenever nums[fast] != 0, swap(slow++, fast) (minimizes writes when array has few zeros).",
+            edgeCases: "All zeros, no zeros, single element [0], zeros already at end."
+          },
+          {
+            id: "p3-3",
+            title: "3Sum (All Unique Triplets Summing to Zero)",
+            level: "Medium",
+            complexity: "O(n^2) / O(1) aux",
+            cue: "Find unique k-sum combinations without duplicate triplets.",
+            approach: "Sort array. Fix i (skip if nums[i] == nums[i-1] or nums[i] > 0), then run opposite-end two pointers left/right skipping duplicate values after every match.",
+            edgeCases: "All zeros [0, 0, 0, 0] (only one [0,0,0]), fewer than 3 elements, no valid triplet, multiple duplicate pairs."
+          },
+          {
+            id: "p3-4",
+            title: "Container With Most Water",
+            level: "Medium",
+            complexity: "O(n) / O(1)",
+            cue: "Maximize min(h[l], h[r]) * (r - l) across vertical lines.",
+            approach: "Start left=0, right=n-1. Always advance the pointer with the SHORTER height (moving the taller one can never increase the bottleneck height).",
+            edgeCases: "Equal heights on both ends, array length 2, heights containing zeros, monotonically increasing/decreasing bars."
+          },
+          {
+            id: "p3-5",
+            title: "Sort Colors / Dutch National Flag (0s, 1s, 2s in 1 Pass)",
+            level: "Complex",
+            complexity: "O(n) / O(1)",
+            cue: "3-way in-place partitioning (also classic quicksort duplicate optimization).",
+            approach: "Three pointers: low (next 0), mid (current), high (next 2). On 0 swap(low++, mid++); on 1 mid++; on 2 swap(mid, high--) WITHOUT incrementing mid!",
+            edgeCases: "Incrementing mid after swapping with high skips inspecting the swapped element (classic bug!), already sorted, all identical values."
+          },
+          {
+            id: "p3-6",
+            title: "Trapping Rain Water (O(1) Space)",
+            level: "Complex",
+            complexity: "O(n) / O(1)",
+            cue: "Water at index i equals min(maxLeft, maxRight) - height[i].",
+            approach: "Two pointers left/right with running leftMax and rightMax. Advance whichever side has the smaller max, accumulating (sideMax - height[idx]).",
+            edgeCases: "Length < 3 (0 water), flat or strictly monotonic terrain (0 water), multiple valleys, very tall outer walls."
+          }
+        ]
+      },
+      {
+        id: "p4",
+        title: "4. Sliding Window",
+        subtitle: "Fixed and variable contiguous subarrays/substrings in linear O(n) time.",
+        problems: [
+          {
+            id: "p4-1",
+            title: "Maximum Average / Sum Subarray of Fixed Size K",
+            level: "Basic",
+            complexity: "O(n) / O(1)",
+            cue: "Contiguous window with a fixed size K.",
+            approach: "Compute initial sum of first K elements, then slide by adding nums[i] and subtracting nums[i - k] while tracking max.",
+            edgeCases: "All negative numbers (initialize maxSum to first window sum, NOT 0!), k == nums.length, integer overflow (use long)."
+          },
+          {
+            id: "p4-2",
+            title: "Best Time to Buy and Sell Stock (Single Transaction)",
+            level: "Basic",
+            complexity: "O(n) / O(1)",
+            cue: "Track minimum buy price seen so far while scanning forward for max profit.",
+            approach: "Track minPrice = Integer.MAX_VALUE and maxProfit = 0; at each price update minPrice or maxProfit = Math.max(maxProfit, price - minPrice).",
+            edgeCases: "Strictly decreasing prices (profit 0), single day (profit 0), identical prices."
+          },
+          {
+            id: "p4-3",
+            title: "Longest Substring Without Repeating Characters",
+            level: "Medium",
+            complexity: "O(n) / O(k)",
+            cue: "Variable window maintaining uniqueness constraint.",
+            approach: "HashMap<Character, Integer> (or int[128]) storing last-seen index. Jump left = Math.max(left, lastSeen + 1) so left never moves backward.",
+            edgeCases: "Empty string (0), all identical \"aaaa\" (1), \"abba\" (tests why Math.max on left is critical!), spaces and symbols."
+          },
+          {
+            id: "p4-4",
+            title: "Longest Repeating Character Replacement",
+            level: "Medium",
+            complexity: "O(n) / O(1)",
+            cue: "Longest window where (windowLen - maxFreqCharInWindow) <= k.",
+            approach: "Track int[26] counts and historical maxFreq. Expand right; if windowLen - maxFreq > k, shrink left by 1 (no need to recompute maxFreq downward).",
+            edgeCases: "k == 0 (longest identical run), k >= s.length() (entire string), single character."
+          },
+          {
+            id: "p4-5",
+            title: "Find All Anagrams / Permutation in a String",
+            level: "Complex",
+            complexity: "O(n) / O(1)",
+            cue: "Fixed-size window matching a target character frequency map.",
+            approach: "Maintain int[26] diff counts and a 'matches' counter (0..26). Update matches in O(1) as 1 char enters and 1 char leaves the window.",
+            edgeCases: "Pattern longer than text, overlapping anagram indices (e.g., \"abab\", \"ab\"), no matches."
+          },
+          {
+            id: "p4-6",
+            title: "Sliding Window Maximum (Monotonic Deque)",
+            level: "Complex",
+            complexity: "O(n) / O(k)",
+            cue: "Need O(1) amortized maximum of every window of size K (TreeMap/Heap is O(n log k)).",
+            approach: "Store INDICES in an ArrayDeque<Integer> in decreasing value order: evict front if index <= i - k, evict back while nums[back] <= nums[i], head is window max.",
+            edgeCases: "k == 1 (return original array), k == n (single max), duplicate maximums in window, strictly decreasing array."
+          }
+        ]
+      },
+      {
+        id: "p5",
+        title: "5. Stack & Monotonic Stack",
+        subtitle: "Nested structure validation, next-greater-element queries, and O(1) min tracking.",
+        problems: [
+          {
+            id: "p5-1",
+            title: "Valid Parentheses (Balanced Brackets)",
+            level: "Basic",
+            complexity: "O(n) / O(n)",
+            cue: "LIFO matching of nested open/close tokens (HTML/JSON/code validation).",
+            approach: "Use ArrayDeque<Character> (never legacy Stack). Push expected closing bracket on open; on close verify !deque.isEmpty() && deque.pop() == ch. Return deque.isEmpty().",
+            edgeCases: "Odd-length string (false), starts with closing bracket \"]\", only opening brackets \"(((\", empty string (true)."
+          },
+          {
+            id: "p5-2",
+            title: "Min Stack (push, pop, top, getMin all in O(1))",
+            level: "Basic",
+            complexity: "O(1) / O(n)",
+            cue: "Track running minimum alongside standard stack operations.",
+            approach: "Store int[]{val, currentMin} pairs on one ArrayDeque (or a parallel minStack pushing when val <= minStack.peek()).",
+            edgeCases: "Duplicate minimums pushed and popped (must use <= not < on parallel stack!), Integer.MIN_VALUE, pop on empty."
+          },
+          {
+            id: "p5-3",
+            title: "Daily Temperatures (Next Greater Element)",
+            level: "Medium",
+            complexity: "O(n) / O(n)",
+            cue: "For each index, find distance to the next strictly larger value to its right.",
+            approach: "Monotonic decreasing ArrayDeque storing indices. While current temp > temps[stack.peek()], pop idx and set res[idx] = i - idx.",
+            edgeCases: "Strictly decreasing temps (all 0s), equal consecutive temps (strictly warmer required), single element [70] -> [0]."
+          },
+          {
+            id: "p5-4",
+            title: "Evaluate Reverse Polish Notation (Postfix)",
+            level: "Medium",
+            complexity: "O(n) / O(n)",
+            cue: "Operator applies to the two most recent operands.",
+            approach: "Push parsed integers to ArrayDeque<Integer>. On operator, pop RIGHT operand first (b = pop()), then LEFT operand (a = pop()), push a op b.",
+            edgeCases: "Order matters for '-' and '/' (a - b, not b - a!), negative number tokens like \"-11\", truncation toward zero."
+          },
+          {
+            id: "p5-5",
+            title: "Decode String (Nested Encodings like 3[a2[c]])",
+            level: "Complex",
+            complexity: "O(output) / O(depth)",
+            cue: "Arbitrarily nested multiplier brackets.",
+            approach: "Two ArrayDeques (countStack, stringBuilderStack). On '[' push current k and StringBuilder and reset; on ']' pop count and previous builder, append repeated current.",
+            edgeCases: "Multi-digit multipliers (100[a]), adjacent groups (2[a]3[b]), plain prefix/suffix letters outside brackets."
+          },
+          {
+            id: "p5-6",
+            title: "Largest Rectangle in Histogram",
+            level: "Complex",
+            complexity: "O(n) / O(n)",
+            cue: "For each bar, find first smaller bar to the left and right.",
+            approach: "Monotonic increasing stack of indices. Append sentinel height 0 at i == n to flush remaining bars; width = stack.isEmpty() ? i : i - stack.peek() - 1.",
+            edgeCases: "All equal heights, strictly increasing heights (why sentinel 0 flush is essential!), zero-height bars splitting histogram."
+          }
+        ]
+      },
+      {
+        id: "p6",
+        title: "6. Binary Search & Search on Answer",
+        subtitle: "Sorted boundaries, rotated arrays, and monotonic feasibility predicates.",
+        problems: [
+          {
+            id: "p6-1",
+            title: "Find First and Last Position of Target in Sorted Array",
+            level: "Basic",
+            complexity: "O(log n) / O(1)",
+            cue: "Sorted array with duplicates requiring lower-bound and upper-bound indices.",
+            approach: "Write one helper lowerBound(nums, target) finding first index >= target using mid = left + (right - left) / 2. Upper bound is lowerBound(target + 1) - 1.",
+            edgeCases: "Target not present (return [-1, -1]), target appears once, entire array equals target, target == Integer.MAX_VALUE (avoid target + 1 overflow!)."
+          },
+          {
+            id: "p6-2",
+            title: "Find Minimum in Rotated Sorted Array",
+            level: "Basic",
+            complexity: "O(log n) / O(1)",
+            cue: "Sorted array shifted at an unknown pivot.",
+            approach: "Compare nums[mid] vs nums[right]: if nums[mid] > nums[right], min is strictly to the right (left = mid + 1); else right = mid.",
+            edgeCases: "Not rotated (0 rotations), rotated n-1 times, 1 or 2 elements."
+          },
+          {
+            id: "p6-3",
+            title: "Search in Rotated Sorted Array",
+            level: "Medium",
+            complexity: "O(log n) / O(1)",
+            cue: "One half of [left..mid] or [mid..right] is ALWAYS sorted.",
+            approach: "Check which half is sorted (nums[left] <= nums[mid]); test if target lies strictly within that sorted half's bounds to discard the other half.",
+            edgeCases: "2-element array [3, 1] searching 1 (why <= on nums[left] <= nums[mid] is mandatory!), target absent, unrotated array."
+          },
+          {
+            id: "p6-4",
+            title: "Koko Eating Bananas / Min Speed to Finish Test Suite in H Hours",
+            level: "Medium",
+            complexity: "O(n log M) / O(1)",
+            cue: "Binary search on ANSWER space: if speed K works, any speed > K also works (monotonic predicate).",
+            approach: "Search [1..max(piles)]. Feasibility helper sums ceil(pile / mid) = (pile + mid - 1) / mid (use long sum to prevent overflow).",
+            edgeCases: "Large piles causing int sum overflow in hours calculation, h == piles.length (answer is max pile), single pile."
+          },
+          {
+            id: "p6-5",
+            title: "Capacity to Ship Packages / Partition Test Shards in D Days",
+            level: "Complex",
+            complexity: "O(n log S) / O(1)",
+            cue: "Minimize the maximum load across D contiguous partitions.",
+            approach: "Binary search between low = max(weights) and high = sum(weights). Greedy feasibility check counts how many days/shards are needed at capacity mid.",
+            edgeCases: "days == 1 (sum of all), days == weights.length (max weight), single heavy item larger than average."
+          },
+          {
+            id: "p6-6",
+            title: "Median of Two Sorted Arrays",
+            level: "Complex",
+            complexity: "O(log min(m,n)) / O(1)",
+            cue: "Partition two sorted arrays so left half has (m+n+1)/2 elements and maxLeft <= minRight.",
+            approach: "Binary search partition index i on the SHORTER array; derive j = (m + n + 1) / 2 - i. Use Integer.MIN_VALUE / MAX_VALUE sentinels at boundaries.",
+            edgeCases: "One array empty, even vs odd total length, all elements of A smaller than all elements of B, negative values."
+          }
+        ]
+      },
+      {
+        id: "p7",
+        title: "7. Linked Lists & Fast/Slow Pointers",
+        subtitle: "Pointer manipulation hygiene, dummy head nodes, cycle math, and k-way merging.",
+        problems: [
+          {
+            id: "p7-1",
+            title: "Reverse a Singly Linked List (Iterative & Recursive)",
+            level: "Basic",
+            complexity: "O(n) / O(1)",
+            cue: "Foundational pointer-rewiring building block used inside harder list problems.",
+            approach: "Track prev = null, curr = head. Loop: save next = curr.next, point curr.next = prev, advance prev = curr, curr = next. Return prev.",
+            edgeCases: "Null head, single node, 2 nodes; verify no cycle left on original head (old head.next == null)."
+          },
+          {
+            id: "p7-2",
+            title: "Linked List Cycle Detection & Cycle Entry Node (Floyd's)",
+            level: "Basic",
+            complexity: "O(n) / O(1)",
+            cue: "Detect loop without a HashSet.",
+            approach: "Slow moves 1 step, fast moves 2 steps (guard fast != null && fast.next != null). To find cycle start: reset one pointer to head and step both by 1 until they meet.",
+            edgeCases: "Empty list, 1-node self-cycle, 1-node no cycle, cycle starting at head itself."
+          },
+          {
+            id: "p7-3",
+            title: "Remove Nth Node From End of List (Single Pass)",
+            level: "Medium",
+            complexity: "O(n) / O(1)",
+            cue: "Two pointers maintaining a fixed gap of N nodes.",
+            approach: "Create dummy.next = head. Advance fast N+1 steps, then advance slow and fast together until fast == null. Relink slow.next = slow.next.next.",
+            edgeCases: "Removing the HEAD node itself (n == length, why dummy node eliminates special cases!), single-node list."
+          },
+          {
+            id: "p7-4",
+            title: "Reorder List (L0 -> Ln -> L1 -> Ln-1 ...)",
+            level: "Medium",
+            complexity: "O(n) / O(1)",
+            cue: "Combines 3 patterns: find middle (slow/fast), reverse second half, interleave merge.",
+            approach: "Split at mid (set slow.next = null to break cycle!), reverse second half, then weave alternating nodes from both halves.",
+            edgeCases: "Even vs odd length lists, 1 or 2 nodes, forgetting slow.next = null creates a cycle!"
+          },
+          {
+            id: "p7-5",
+            title: "Copy List with Random Pointer (Deep Clone)",
+            level: "Complex",
+            complexity: "O(n) / O(1) or O(n)",
+            cue: "Clone graph/list where random pointers may point forward, backward, or to self/null.",
+            approach: "O(n) space: HashMap<Node, Node> old->new in 2 passes. O(1) space: interweave cloned nodes (A->A'->B->B'), assign A'.random = A.random.next, then unweave.",
+            edgeCases: "Null head, node.random == null, node.random == node (self-loop), preserving original list intact."
+          },
+          {
+            id: "p7-6",
+            title: "Merge K Sorted Linked Lists",
+            level: "Complex",
+            complexity: "O(N log k) / O(k)",
+            cue: "Continuously pick the smallest head among K sorted streams.",
+            approach: "Min-heap PriorityQueue<ListNode> comparing a.val vs b.val. Seed with non-null heads; poll min, append to tail, offer min.next if non-null.",
+            edgeCases: "Empty outer array [], array containing null lists [null, null], k = 1, duplicate values across lists."
+          }
+        ]
+      },
+      {
+        id: "p8",
+        title: "8. Trees (DFS, BFS & Binary Search Trees)",
+        subtitle: "Recursion invariants, level-order queues, BST range validation, and tree codecs.",
+        problems: [
+          {
+            id: "p8-1",
+            title: "Binary Tree Level-Order Traversal (BFS)",
+            level: "Basic",
+            complexity: "O(n) / O(w)",
+            cue: "Process nodes layer-by-layer (e.g., DOM hierarchy / org chart).",
+            approach: "Use ArrayDeque<TreeNode>. In outer loop, snapshot int size = queue.size() and poll exactly 'size' nodes for the current level.",
+            edgeCases: "Null root (return empty list), skewed tree (linked-list shape), single root node."
+          },
+          {
+            id: "p8-2",
+            title: "Invert Binary Tree & Maximum Depth / Diameter",
+            level: "Basic",
+            complexity: "O(n) / O(h)",
+            cue: "Bottom-up post-order DFS returning subtree height while updating global diameter.",
+            approach: "Post-order recursion: leftH = dfs(node.left), rightH = dfs(node.right); diameter = Math.max(diameter, leftH + rightH); return 1 + Math.max(leftH, rightH).",
+            edgeCases: "Null root (depth 0), diameter not passing through the root, skewed tree recursion stack depth."
+          },
+          {
+            id: "p8-3",
+            title: "Validate Binary Search Tree",
+            level: "Medium",
+            complexity: "O(n) / O(h)",
+            cue: "Checking only left.val < root.val < right.val FAILS—every node in left subtree must be < root!",
+            approach: "Pass (Long min, Long max) bounds down DFS (or use Integer null bounds) verifying min < node.val < max.",
+            edgeCases: "Node value equal to Integer.MIN_VALUE or Integer.MAX_VALUE (why Long or null bounds are required!), duplicate values (invalid in strict BST)."
+          },
+          {
+            id: "p8-4",
+            title: "Lowest Common Ancestor (LCA) of a Binary Tree",
+            level: "Medium",
+            complexity: "O(n) / O(h)",
+            cue: "Find deepest node that has both p and q as descendants.",
+            approach: "DFS: if root == null || root == p || root == q return root. Recurse left & right; if BOTH non-null return root, else return the non-null child.",
+            edgeCases: "One target is an ancestor of the other, p == q, BST variant can run in O(h) time and O(1) space."
+          },
+          {
+            id: "p8-5",
+            title: "Serialize and Deserialize a Binary Tree",
+            level: "Complex",
+            complexity: "O(n) / O(n)",
+            cue: "Convert a tree to a flat string and reconstruct the exact structure.",
+            approach: "Pre-order DFS emitting values and \"#\" for nulls separated by commas; deserialize using an ArrayDeque<String> of tokens consuming recursively.",
+            edgeCases: "Null root, negative multi-digit values, skewed tree, duplicate node values."
+          },
+          {
+            id: "p8-6",
+            title: "Binary Tree Maximum Path Sum",
+            level: "Complex",
+            complexity: "O(n) / O(h)",
+            cue: "Path can start and end at ANY node (does not have to pass through root).",
+            approach: "Post-order DFS: leftGain = Math.max(0, dfs(left)), rightGain = Math.max(0, dfs(right)); update globalMax with node.val + leftGain + rightGain; return node.val + Math.max(leftGain, rightGain).",
+            edgeCases: "ALL negative node values (initialize globalMax = Integer.MIN_VALUE, NOT 0!), single negative node."
+          }
+        ]
+      },
+      {
+        id: "p9",
+        title: "9. Graphs, Grids & Topological Sort",
+        subtitle: "Connected components, multi-source shortest paths, dependency ordering, and Dijkstra.",
+        problems: [
+          {
+            id: "p9-1",
+            title: "Number of Islands (2D Grid DFS/BFS)",
+            level: "Basic",
+            complexity: "O(R*C) / O(R*C)",
+            cue: "Count connected components in an implicit 4-directional grid graph.",
+            approach: "Scan grid; on '1' increment count and flood-fill/sink connected '1's to '0' via BFS/DFS (ask interviewer before mutating input grid!).",
+            edgeCases: "Empty grid, all '0's (0), all '1's (1), diagonal '1's do NOT connect, stack overflow on giant grid with DFS (prefer BFS)."
+          },
+          {
+            id: "p9-2",
+            title: "Clone Graph (Deep Copy with Cycles)",
+            level: "Basic",
+            complexity: "O(V + E) / O(V)",
+            cue: "Deep copy an undirected cyclic graph without infinite recursion.",
+            approach: "HashMap<Node, Node> visited mapping original -> clone. Put clone into map BEFORE recursing on neighbors to break cycles.",
+            edgeCases: "Null input, single isolated node with empty neighbors, self-loops, fully connected cycles."
+          },
+          {
+            id: "p9-3",
+            title: "Course Schedule / Test Suite Dependency Order (Topological Sort)",
+            level: "Medium",
+            complexity: "O(V + E) / O(V + E)",
+            cue: "Detect cycles and order tasks with prerequisites (e.g., dependent test cases or CI jobs).",
+            approach: "Kahn's Algorithm (BFS): build adjacency list + int[] indegree. Enqueue all 0-indegree nodes; decrement neighbors as you poll. Cycle exists iff processedCount < numNodes.",
+            edgeCases: "Disconnected components, self-dependency [0, 0], empty prerequisites (any order valid), duplicate edges."
+          },
+          {
+            id: "p9-4",
+            title: "Rotting Oranges (Multi-Source BFS)",
+            level: "Medium",
+            complexity: "O(R*C) / O(R*C)",
+            cue: "Simultaneous wave propagation from multiple starting points asking for minimum minutes.",
+            approach: "Enqueue ALL initial rotten cells at t=0 and count fresh cells. Run level-by-level BFS decrementing fresh count; return minutes if fresh == 0 else -1.",
+            edgeCases: "Zero fresh oranges initially (return 0, NOT -1!), unreachable isolated fresh orange (return -1), no rotten oranges."
+          },
+          {
+            id: "p9-5",
+            title: "Word Ladder (Shortest Transformation Sequence)",
+            level: "Complex",
+            complexity: "O(N * L^2) / O(N * L)",
+            cue: "Unweighted shortest path between startWord and endWord changing 1 char per step.",
+            approach: "BFS (or Bidirectional BFS for speed) generating 26*L candidate neighbors per word checked against a HashSet<String> dictionary, removing words upon visit.",
+            edgeCases: "endWord not in wordList (return 0 immediately), beginWord == endWord, no valid path."
+          },
+          {
+            id: "p9-6",
+            title: "Network Delay Time (Dijkstra's Shortest Path)",
+            level: "Complex",
+            complexity: "O(E log V) / O(V + E)",
+            cue: "Weighted directed graph with NON-NEGATIVE edge weights asking for minimum time to reach all nodes.",
+            approach: "Adjacency list + Min-Heap PriorityQueue<int[]>([dist, node]) + dist[] array. Skip stale heap entries when d > dist[u]. Answer is max(dist[1..n]).",
+            edgeCases: "Unreachable node (return -1), multiple parallel edges between same pair of nodes, 1-indexed vs 0-indexed node IDs."
+          }
+        ]
+      },
+      {
+        id: "p10",
+        title: "10. Heaps / Priority Queue & Intervals",
+        subtitle: "Top-K streaming selection, interval merging, parallel resource scheduling, and two-heap medians.",
+        problems: [
+          {
+            id: "p10-1",
+            title: "Kth Largest Element in an Array",
+            level: "Basic",
+            complexity: "O(n log k) / O(k)",
+            cue: "Find Kth largest without full O(n log n) sort (or handle unbounded stream).",
+            approach: "Maintain a MIN-heap PriorityQueue<Integer> of size K: offer each num, if pq.size() > k poll(). Top of min-heap is Kth largest.",
+            edgeCases: "k == 1, k == n, duplicate values, negative numbers."
+          },
+          {
+            id: "p10-2",
+            title: "Meeting Rooms I (Detect Any Overlapping Intervals)",
+            level: "Basic",
+            complexity: "O(n log n) / O(1)",
+            cue: "Check whether any two time intervals collide.",
+            approach: "Sort by start time using Integer.compare(a[0], b[0]); return false if any intervals[i][0] < intervals[i-1][1].",
+            edgeCases: "Back-to-back touching intervals [0, 5] and [5, 10] (usually NOT overlapping—clarify with interviewer!), empty/single interval."
+          },
+          {
+            id: "p10-3",
+            title: "Top K Frequent Elements (or Top K Flaky Tests)",
+            level: "Medium",
+            complexity: "O(n) / O(n)",
+            cue: "Rank items by frequency faster than O(n log n).",
+            approach: "Count in HashMap; then either Min-Heap of size K (O(n log k)) or Bucket Sort using List<Integer>[n + 1] indexed by frequency for strict O(n).",
+            edgeCases: "Ties in frequency, k == unique element count, single element."
+          },
+          {
+            id: "p10-4",
+            title: "Merge Overlapping Intervals",
+            level: "Medium",
+            complexity: "O(n log n) / O(n)",
+            cue: "Consolidate overlapping CI run windows or booking ranges.",
+            approach: "Sort by start time. Maintain merged List<int[]>; if current.start <= last.end, extend last[1] = Math.max(last[1], current[1]), else add current.",
+            edgeCases: "Interval completely nested inside previous [1, 10] & [2, 5] (why Math.max is critical!), touching endpoints [1,4] & [4,5], unsorted input."
+          },
+          {
+            id: "p10-5",
+            title: "Meeting Rooms II (Minimum Parallel CI Runners Required)",
+            level: "Complex",
+            complexity: "O(n log n) / O(n)",
+            cue: "Maximum number of simultaneously overlapping intervals.",
+            approach: "Sort intervals by start time and track active end times in a Min-Heap PriorityQueue (if earliestEnd <= curr.start, poll and reuse runner), OR two-pointer sweep over sorted starts[] and ends[].",
+            edgeCases: "All intervals overlap (n runners), none overlap (1 runner), zero-duration intervals, touching start == end."
+          },
+          {
+            id: "p10-6",
+            title: "Find Median from Data Stream (Two Heaps)",
+            level: "Complex",
+            complexity: "O(log n) add / O(1) find",
+            cue: "Maintain live running median (e.g., p50 API latency) as numbers stream in.",
+            approach: "Max-Heap (lower half, Collections.reverseOrder()) + Min-Heap (upper half). Rebalance after each addNum so lower.size() is equal to or 1 greater than upper.size().",
+            edgeCases: "Integer overflow in (a + b) / 2.0 (cast to double BEFORE adding!), negative numbers, duplicate values, single element."
+          }
+        ]
+      },
+      {
+        id: "p11",
+        title: "11. Backtracking & Dynamic Programming",
+        subtitle: "Combinatorial search trees, 1D/2D recurrence relations, and string edit distance.",
+        problems: [
+          {
+            id: "p11-1",
+            title: "House Robber (1D DP — Max Non-Adjacent Sum)",
+            level: "Basic",
+            complexity: "O(n) / O(1)",
+            cue: "Linear sequence choice where picking index i forbids index i - 1.",
+            approach: "Rolling two variables prev2, prev1: curr = Math.max(prev1, prev2 + num). Zero DP array allocation needed.",
+            edgeCases: "Empty array (0), 1 element, 2 elements, all zeros."
+          },
+          {
+            id: "p11-2",
+            title: "Subsets (Power Set Backtracking)",
+            level: "Basic",
+            complexity: "O(n * 2^n) / O(n)",
+            cue: "Generate all combinations (e.g., feature-flag test matrix combinations).",
+            approach: "DFS backtracking: add a defensive copy new ArrayList<>(path) at every node, loop i from start..n-1, choose, recurse(i + 1), unchoose (removeLast).",
+            edgeCases: "Forgetting to copy path (adds empty lists at the end!), empty input -> [[]], follow-up Subsets II with duplicates (sort + skip i > start && nums[i] == nums[i-1])."
+          },
+          {
+            id: "p11-3",
+            title: "Coin Change (Minimum Coins to Make Amount)",
+            level: "Medium",
+            complexity: "O(A * C) / O(A)",
+            cue: "Unbounded knapsack minimization (Greedy FAILS on denominations like [1, 3, 4] for amount 6!).",
+            approach: "Bottom-up int[] dp of size amount + 1 filled with amount + 1 (not Integer.MAX_VALUE to avoid +1 overflow!). dp[0] = 0; dp[a] = Math.min(dp[a], 1 + dp[a - coin]).",
+            edgeCases: "amount == 0 (return 0), impossible amount (return -1), coin larger than amount, Integer.MAX_VALUE + 1 overflow trap."
+          },
+          {
+            id: "p11-4",
+            title: "Combination Sum / Permutations",
+            level: "Medium",
+            complexity: "Exponential",
+            cue: "Explore valid decision paths with pruning when remaining target < 0.",
+            approach: "Sort candidates for early break pruning. For Combination Sum (reuse allowed), recurse with index i (not i + 1); for Permutations use boolean[] used.",
+            edgeCases: "No valid combination, target == 0, duplicate candidates in Combination Sum II."
+          },
+          {
+            id: "p11-5",
+            title: "Longest Increasing Subsequence (O(n log n) Follow-Up)",
+            level: "Complex",
+            complexity: "O(n log n) / O(n)",
+            cue: "Find longest strictly increasing subsequence (not contiguous).",
+            approach: "Start with O(n^2) DP, then optimize to Patience Sorting: maintain tails[] array and binary search first tail >= num (Arrays.binarySearch) to replace or append.",
+            edgeCases: "Strictly increasing vs non-decreasing (duplicates!), all identical elements (1), strictly decreasing (1)."
+          },
+          {
+            id: "p11-6",
+            title: "Edit Distance / Levenshtein Distance (2D DP)",
+            level: "Complex",
+            complexity: "O(m*n) / O(min(m,n))",
+            cue: "Minimum insert/delete/replace ops to transform word1 into word2 (fuzzy string matching & diff tools).",
+            approach: "dp[i][j]: if chars match, dp[i-1][j-1]; else 1 + min(insert dp[i][j-1], delete dp[i-1][j], replace dp[i-1][j-1]). Can optimize to 1D rolling array.",
+            edgeCases: "One or both strings empty (distance = length of other), identical strings (0), single char diff."
+          }
+        ]
+      },
+      {
+        id: "p12",
+        title: "12. Senior SDET Practical Data-Structure & Utility Coding",
+        subtitle: "Real-world automation, API testing, caching, diffing, and concurrency design problems.",
+        problems: [
+          {
+            id: "p12-1",
+            title: "Parse & Aggregate Server Logs (Top N Failing Endpoints)",
+            level: "Basic",
+            complexity: "O(L + E log N) / O(E)",
+            cue: "Real-world log/CI triage problem testing File I/O + Streams/Maps + Heap.",
+            approach: "Stream lines with Files.lines() in try-with-resources, filter 5xx statuses, count endpoint frequencies in HashMap, extract Top N via Min-Heap or Streams.",
+            edgeCases: "Malformed/blank log lines, huge multi-GB file (never readAllLines!), fewer than N failing endpoints, tie-breaking alphabetically."
+          },
+          {
+            id: "p12-2",
+            title: "Flatten Nested JSON / Map to Dot-Notation Paths",
+            level: "Basic",
+            complexity: "O(N) / O(D)",
+            cue: "Convert {\"a\": {\"b\": [10, 20]}} into {\"a.b[0]\": 10, \"a.b[1]\": 20} for API assertions.",
+            approach: "Recursive DFS tracking prefix path; branch on instanceof Map, instanceof List, or leaf scalar value.",
+            edgeCases: "Null values, empty nested Map {} or empty List [], deeply nested arrays of objects."
+          },
+          {
+            id: "p12-3",
+            title: "Design an O(1) LRU Cache (From Scratch & LinkedHashMap)",
+            level: "Medium",
+            complexity: "O(1) / O(C)",
+            cue: "Classic senior coding round: O(1) get/put with least-recently-used eviction.",
+            approach: "Build from scratch with HashMap<Integer, Node> + Doubly Linked List with dummy head/tail (mention LinkedHashMap(cap, 0.75f, true) as Java shortcut, but be ready to code the DLL!).",
+            edgeCases: "Capacity == 1, updating an EXISTING key (must move to front WITHOUT evicting another key!), get() on missing key."
+          },
+          {
+            id: "p12-4",
+            title: "Deep Diff Two Nested JSON / Map<String, Object> API Responses",
+            level: "Medium",
+            complexity: "O(N) / O(D)",
+            cue: "Signature Senior SDET interview problem: report exact paths added, removed, or changed between expected and actual payloads.",
+            approach: "Recursive traversal over union of keys in expected & actual Maps. Track path (user.roles[1]), handle instanceof Map/List, and use Objects.equals() for null-safe leaf comparison.",
+            edgeCases: "Missing keys vs key mapped to null, Integer(1) vs Long(1L) numeric type mismatch from JSON parsers, unordered vs ordered Lists."
+          },
+          {
+            id: "p12-5",
+            title: "Thread-Safe Sliding Window Rate Limiter (N Req / T Sec)",
+            level: "Complex",
+            complexity: "O(1) amort / O(U*N)",
+            cue: "Design boolean allowRequest(String clientId) safe under high parallel load.",
+            approach: "ConcurrentHashMap<String, Deque<Long>> mapping clientId -> request timestamps. Synchronize per-client deque (not global map!), evict timestamps <= now - T, check size < N.",
+            edgeCases: "Clock drift (use System.nanoTime() / injected Clock for unit testability!), memory leak from inactive clients (periodic eviction), burst at boundary."
+          },
+          {
+            id: "p12-6",
+            title: "Thread-Safe Bounded Blocking Queue (Producer-Consumer)",
+            level: "Complex",
+            complexity: "O(1) / O(C)",
+            cue: "Tests deep concurrency mastery: implement put() and take() without using ArrayBlockingQueue.",
+            approach: "Circular array + ReentrantLock with two Conditions (notFull, notEmpty). ALWAYS await inside WHILE loops (never IF!) to guard against spurious wakeups; signal opposite condition in finally-protected unlock.",
+            edgeCases: "Spurious wakeups, capacity <= 0 validation, InterruptedException propagation, single lock with notifyAll() vs two separate Condition queues."
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "sdet_dsa_problems_v1";
+
+    const state = {
+      checked: new Set(),
+      collapsed: new Set(),
+      openHints: new Set(),
+      allHintsOpen: false,
+      search: "",
+      status: "all",
+      level: "all"
+    };
+
+    function getAllProblems() {
+      const out = [];
+      for (const p of DSA_PATTERNS) {
+        for (const prob of p.problems) out.push(prob);
+      }
+      return out;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.checked)) state.checked = new Set(parsed.checked);
+        if (Array.isArray(parsed.collapsed)) state.collapsed = new Set(parsed.collapsed);
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          checked: Array.from(state.checked),
+          collapsed: Array.from(state.collapsed)
+        }));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add("hidden"), 2400);
+    }
+
+    function levelBadgeClass(level) {
+      if (level === "Basic") return "bg-emerald-50 text-emerald-800 border-emerald-200";
+      if (level === "Medium") return "bg-amber-50 text-amber-800 border-amber-200";
+      return "bg-violet-50 text-violet-800 border-violet-200";
+    }
+
+    function problemMatches(prob, patternTitle) {
+      if (state.level !== "all" && prob.level !== state.level) return false;
+      const isDone = state.checked.has(prob.id);
+      if (state.status === "done" && !isDone) return false;
+      if (state.status === "todo" && isDone) return false;
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        const hay = (
+          prob.title + " " + prob.level + " " + prob.complexity + " " +
+          prob.cue + " " + prob.approach + " " + prob.edgeCases + " " + patternTitle
+        ).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function updateStats() {
+      const all = getAllProblems();
+      const total = all.length;
+      let done = 0;
+      const byLevel = {
+        Basic: { total: 0, done: 0 },
+        Medium: { total: 0, done: 0 },
+        Complex: { total: 0, done: 0 }
+      };
+
+      for (const prob of all) {
+        const isDone = state.checked.has(prob.id);
+        if (isDone) done++;
+        if (byLevel[prob.level]) {
+          byLevel[prob.level].total++;
+          if (isDone) byLevel[prob.level].done++;
+        }
+      }
+
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      document.getElementById("overall-count").textContent = `${done} / ${total} solved`;
+      document.getElementById("overall-pct").textContent = `${pct}%`;
+      document.getElementById("overall-bar").style.width = `${pct}%`;
+
+      for (const lvl of ["Basic", "Medium", "Complex"]) {
+        const key = lvl.toLowerCase();
+        const d = byLevel[lvl].done;
+        const t = byLevel[lvl].total;
+        const p = t > 0 ? Math.round((d / t) * 100) : 0;
+        document.getElementById(`stat-${key}`).textContent = `${d} / ${t} (${p}%)`;
+        document.getElementById(`bar-${key}`).style.width = `${p}%`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTree() {
+      const container = document.getElementById("tree-container");
+      const emptyState = document.getElementById("empty-state");
+      const filterMeta = document.getElementById("filter-meta");
+      const isFiltering = state.search.trim() !== "" || state.status !== "all" || state.level !== "all";
+      const hasSearch = state.search.trim() !== "";
+
+      let visibleCount = 0;
+      const sections = [];
+
+      for (const pattern of DSA_PATTERNS) {
+        const matching = pattern.problems.filter(p => problemMatches(p, pattern.title));
+        if (matching.length === 0) continue;
+        visibleCount += matching.length;
+
+        const doneCount = pattern.problems.filter(p => state.checked.has(p.id)).length;
+        const pct = pattern.problems.length > 0 ? Math.round((doneCount / pattern.problems.length) * 100) : 0;
+        const isCollapsed = !isFiltering && state.collapsed.has(pattern.id);
+
+        let bodyHtml = "";
+        if (!isCollapsed) {
+          bodyHtml = `
+            <div class="tree-branch mt-2.5 pb-1 space-y-1.5">
+              ${matching.map(prob => {
+                const checked = state.checked.has(prob.id);
+                const hintOpen = state.allHintsOpen || hasSearch || state.openHints.has(prob.id);
+                return `
+                  <div class="tree-node rounded-lg border ${hintOpen ? "border-slate-200 bg-slate-50/70" : "border-transparent hover:bg-slate-50"} transition ${checked ? "leaf-done" : ""}">
+                    <div class="flex items-start gap-2.5 py-2 px-2.5">
+                      <input type="checkbox" class="tree-cb mt-0.5" data-type="problem" data-id="${prob.id}" ${checked ? "checked" : ""}>
+                      <button type="button" data-hint="${prob.id}" class="flex-1 text-left text-sm font-medium text-slate-800 hover:text-blue-700 leading-snug leaf-title transition">
+                        ${escapeHtml(prob.title)}
+                      </button>
+                      <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0 mt-0.5">
+                        <span class="hidden sm:inline-block mono text-[11px] text-slate-600 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded">${escapeHtml(prob.complexity)}</span>
+                        <span class="text-[11px] font-medium border px-1.5 py-0.5 rounded ${levelBadgeClass(prob.level)}">${escapeHtml(prob.level)}</span>
+                        <button type="button" data-hint="${prob.id}" class="text-[11px] font-medium px-2 py-0.5 rounded border ${hintOpen ? "border-blue-300 bg-blue-50 text-blue-800" : "border-slate-200 bg-white text-slate-600 hover:text-blue-700 hover:border-blue-200"} transition">
+                          ${hintOpen ? "Hide Hint" : "Approach"}
+                        </button>
+                      </div>
+                    </div>
+                    ${hintOpen ? `
+                      <div class="px-3 pb-3 pt-1 ml-6 mr-2 space-y-2 text-xs leading-relaxed border-t border-slate-200/80">
+                        <div class="pt-2 flex items-center gap-2 sm:hidden">
+                          <span class="font-semibold text-slate-600 uppercase text-[10px]">Complexity:</span>
+                          <span class="mono text-[11px] text-slate-700 bg-slate-100 border border-slate-200 px-1.5 py-0.5 rounded">${escapeHtml(prob.complexity)}</span>
+                        </div>
+                        <div class="pt-1 sm:pt-2">
+                          <span class="font-semibold text-blue-800 uppercase tracking-wide text-[10px]">Pattern Recognition Cue</span>
+                          <p class="text-slate-700 mt-0.5">${escapeHtml(prob.cue)}</p>
+                        </div>
+                        <div>
+                          <span class="font-semibold text-teal-800 uppercase tracking-wide text-[10px]">Optimal Java Approach</span>
+                          <p class="text-slate-700 mt-0.5">${escapeHtml(prob.approach)}</p>
+                        </div>
+                        <div class="bg-rose-50/80 border border-rose-200/80 rounded-md px-2.5 py-2">
+                          <span class="font-semibold text-rose-800 uppercase tracking-wide text-[10px]">SDET Edge Cases to Call Out</span>
+                          <p class="text-slate-800 mt-0.5">${escapeHtml(prob.edgeCases)}</p>
+                        </div>
+                      </div>
+                    ` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        }
+
+        sections.push(`
+          <section class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-sm">
+            <div class="flex items-start sm:items-center gap-2.5">
+              <button type="button" data-toggle="${pattern.id}" aria-label="Toggle ${escapeHtml(pattern.title)}" class="p-1 mt-0.5 sm:mt-0 text-slate-500 hover:text-slate-900 rounded-md hover:bg-slate-100 transition">
+                <svg class="w-4 h-4 chevron ${isCollapsed ? "" : "rotated"}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg>
+              </button>
+              <input type="checkbox" class="tree-cb mt-1 sm:mt-0" data-type="pattern" data-id="${pattern.id}">
+              <div class="flex-1 min-w-0">
+                <button type="button" data-toggle="${pattern.id}" class="text-left text-base font-bold text-slate-900 hover:text-blue-700 transition block">${escapeHtml(pattern.title)}</button>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(pattern.subtitle)}</p>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="hidden sm:block w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
+                </div>
+                <span class="mono text-xs font-semibold text-slate-700 w-12 text-right">${doneCount}/${pattern.problems.length}</span>
+              </div>
+            </div>
+            ${bodyHtml}
+          </section>
+        `);
+      }
+
+      container.innerHTML = sections.join("");
+
+      for (const pattern of DSA_PATTERNS) {
+        const cb = container.querySelector(`input[data-type="pattern"][data-id="${pattern.id}"]`);
+        if (!cb) continue;
+        const dCount = pattern.problems.filter(p => state.checked.has(p.id)).length;
+        cb.checked = dCount > 0 && dCount === pattern.problems.length;
+        cb.indeterminate = dCount > 0 && dCount < pattern.problems.length;
+      }
+
+      emptyState.classList.toggle("hidden", visibleCount > 0);
+      if (isFiltering) {
+        filterMeta.classList.remove("hidden");
+        filterMeta.textContent = `Showing ${visibleCount} matching problem${visibleCount === 1 ? "" : "s"} across ${sections.length} pattern${sections.length === 1 ? "" : "s"}.`;
+      } else {
+        filterMeta.classList.add("hidden");
+      }
+
+      document.getElementById("btn-toggle-hints").textContent = state.allHintsOpen ? "Hide All Hints" : "Show All Hints";
+      updateStats();
+    }
+
+    document.getElementById("tree-container").addEventListener("change", (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement) || target.type !== "checkbox") return;
+      const type = target.dataset.type;
+      const id = target.dataset.id;
+      const checked = target.checked;
+
+      if (type === "problem") {
+        if (checked) state.checked.add(id);
+        else state.checked.delete(id);
+        saveState();
+        renderTree();
+      } else if (type === "pattern") {
+        const pattern = DSA_PATTERNS.find(p => p.id === id);
+        if (pattern) {
+          for (const prob of pattern.problems) {
+            if (checked) state.checked.add(prob.id);
+            else state.checked.delete(prob.id);
+          }
+          saveState();
+          renderTree();
+        }
+      }
+    });
+
+    document.getElementById("tree-container").addEventListener("click", (e) => {
+      const hintBtn = e.target.closest("[data-hint]");
+      if (hintBtn) {
+        const id = hintBtn.dataset.hint;
+        if (state.allHintsOpen) {
+          state.allHintsOpen = false;
+          state.openHints.clear();
+        } else if (state.openHints.has(id)) {
+          state.openHints.delete(id);
+        } else {
+          state.openHints.add(id);
+        }
+        renderTree();
+        return;
+      }
+
+      const toggleBtn = e.target.closest("[data-toggle]");
+      if (!toggleBtn) return;
+      const id = toggleBtn.dataset.toggle;
+      if (state.collapsed.has(id)) state.collapsed.delete(id);
+      else state.collapsed.add(id);
+      saveState();
+      renderTree();
+    });
+
+    document.getElementById("btn-expand-all").addEventListener("click", () => {
+      state.collapsed.clear();
+      saveState();
+      renderTree();
+    });
+
+    document.getElementById("btn-collapse-all").addEventListener("click", () => {
+      for (const p of DSA_PATTERNS) state.collapsed.add(p.id);
+      saveState();
+      renderTree();
+    });
+
+    document.getElementById("btn-toggle-hints").addEventListener("click", () => {
+      state.allHintsOpen = !state.allHintsOpen;
+      if (!state.allHintsOpen) state.openHints.clear();
+      else state.collapsed.clear();
+      renderTree();
+    });
+
+    document.getElementById("btn-export").addEventListener("click", () => {
+      const all = getAllProblems();
+      const done = all.filter(p => state.checked.has(p.id)).length;
+      const pct = all.length > 0 ? Math.round((done / all.length) * 100) : 0;
+      const lines = [
+        `Senior SDET DSA Progress: ${done}/${all.length} (${pct}%)`,
+        ...DSA_PATTERNS.map(pat => {
+          const dd = pat.problems.filter(p => state.checked.has(p.id)).length;
+          return `- ${pat.title}: ${dd}/${pat.problems.length}`;
+        })
+      ];
+      const text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("Coding progress summary copied"),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Coding progress summary copied");
+      } catch (err) {
+        showToast("Could not copy automatically");
+      }
+      document.body.removeChild(ta);
+    }
+
+    const resetModal = document.getElementById("reset-modal");
+    document.getElementById("btn-reset").addEventListener("click", () => resetModal.classList.remove("hidden"));
+    document.getElementById("btn-cancel-reset").addEventListener("click", () => resetModal.classList.add("hidden"));
+    document.getElementById("btn-confirm-reset").addEventListener("click", () => {
+      state.checked.clear();
+      saveState();
+      renderTree();
+      resetModal.classList.add("hidden");
+      showToast("All coding progress reset");
+    });
+
+    const searchInput = document.getElementById("search-input");
+    const clearSearchBtn = document.getElementById("btn-clear-search");
+    searchInput.addEventListener("input", () => {
+      state.search = searchInput.value;
+      clearSearchBtn.classList.toggle("hidden", state.search.length === 0);
+      renderTree();
+    });
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      state.search = "";
+      clearSearchBtn.classList.add("hidden");
+      renderTree();
+      searchInput.focus();
+    });
+
+    document.querySelectorAll(".status-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.status = btn.dataset.status;
+        document.querySelectorAll(".status-btn").forEach(b => {
+          const active = b.dataset.status === state.status;
+          b.className = active
+            ? "status-btn px-2.5 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm"
+            : "status-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900";
+        });
+        renderTree();
+      });
+    });
+
+    document.getElementById("level-filter").addEventListener("change", (e) => {
+      state.level = e.target.value;
+      renderTree();
+    });
+
+    document.getElementById("btn-clear-filters").addEventListener("click", () => {
+      state.search = "";
+      state.status = "all";
+      state.level = "all";
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      document.getElementById("level-filter").value = "all";
+      document.querySelectorAll(".status-btn").forEach(b => {
+        const active = b.dataset.status === "all";
+        b.className = active
+          ? "status-btn px-2.5 py-1 text-xs font-medium rounded-md bg-white text-slate-900 shadow-sm"
+          : "status-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900";
+      });
+      renderTree();
+    });
+
+    loadState();
+    state.openHints.add("p1-1");
+    renderTree();
+  </script>
+</body>
+</html>
